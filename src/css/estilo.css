@@ -135,3 +135,14 @@ body{background:var(--dark);color:var(--text);font-family:'Crimson Pro',Georgia,
 /* v024: campos obrigatórios para a redação do balaústre */
 .obrig{color:#c0392b;font-weight:600}
 .campo-faltando{border-color:#c0392b !important;box-shadow:0 0 0 1px #c0392b}
+
+/* v027: lista de lojas na tela Editar Membro */
+#m-lojas-checks{gap:0 !important;border-top:.5px solid var(--border2)}
+.mlj-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 8px;border-bottom:.5px solid var(--border2)}
+.mlj-row:hover{background:rgba(184,151,42,.06)}
+.mlj-row label{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;text-transform:none;letter-spacing:normal}
+.mlj-row input{width:auto !important;margin:0;cursor:pointer}
+.mlj-loja{flex:1;font-size:13px;color:var(--ink,#2a2418);white-space:nowrap}
+.mlj-princ{font-size:11px;color:var(--mid)}
+.mlj-princ input:disabled + span{opacity:.4}
+.mlj-princ input:disabled{cursor:not-allowed}

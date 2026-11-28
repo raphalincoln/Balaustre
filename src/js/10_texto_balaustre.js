@@ -83,8 +83,10 @@ function sym(s) {
 }
 // Para títulos e grau: junta as abreviações ("V∴ M∴" → "V∴M∴")
 function compacto(s) { return sym(s).replace(/∴\s+(?=[A-ZÀ-Ú][a-zà-ú]{0,5}∴)/g, '∴'); }
-// Título de quem preside: "V.'. M.'." → "V∴M∴"; "I.'. M.'. I.'." → "I∴M∴I∴"
-function tituloVM(t) { return compacto(t || "V.'. M.'."); }
+// Título de quem preside: "V.'. M.'." → "V∴M∴"; Mestre Instalado → "M∴I∴"
+// (balaústres antigos gravados como "I.'. M.'. I.'." também saem como M∴I∴)
+function tituloLegado(t) { return t === "I.'. M.'. I.'." ? "M.'. I.'." : t; }
+function tituloVM(t) { const c = compacto(t || "V.'. M.'."); return c === 'I∴M∴I∴' ? 'M∴I∴' : c; }
 function mesmoNome(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
 function ponto(s) { s = String(s || '').trim(); return !s || /[.!?…”"]$/.test(s) ? s : s + '.'; }
 function listaNomes(nomes) {

@@ -1,0 +1,4 @@
+-- Versão 027 — símbolo da Hiram Abiff (antes vazio).
+-- Fonte: imagem do cabeçalho do balaústre nº 224 da Hiram Abiff,
+-- convertida de CMYK para RGB e reduzida para 260x260 (JPEG, ~25 KB).
+-- Gravado via API (lojas.logo_b64) — o conteúdo base64 não é repetido aqui.

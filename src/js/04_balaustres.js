@@ -221,13 +221,13 @@ function carregarFormulario(b) {
   popularSelectGrauBalaustre(b.grau_sessao);
   sv('tipo', b.tipo_sessao); sv('exp1', d.exp1); sv('exp2', d.exp2); sv('exp3', d.exp3); toggleExpertos();
   sv('hora_abert', d.hora_abert); sv('hora_enc', d.hora_enc);
-  sv('vm_titulo', d.vm_titulo); sv('vm', d.vm); sv('madj', d.madj);
+  sv('vm_titulo', tituloLegado(d.vm_titulo)); sv('vm', d.vm); sv('madj', d.madj);
   sv('vig1', d.vig1); sv('vig2', d.vig2); sv('orad', d.orad); sv('sec', d.sec);
   sv('tes', d.tes); sv('chanc', d.chanc); sv('mcer', d.mcer);
   sv('diac1', d.diac1); sv('diac2', d.diac2); sv('hosp', d.hosp);
   sv('gte', d.gte); sv('gti', d.gti); sv('pbandeira', d.pbandeira);
   sv('pespada', d.pespada); sv('ajur', d.ajur); sv('biblio', d.biblio); sv('mharm', d.mharm);
-  sv('bal_ant', d.bal_ant); sv('bal_ant_obs', d.bal_ant_obs); toggleBalAntObs(); sv('landmark_titulo', d.landmark_titulo);
+  sv('bal_ant', d.bal_ant); sv('bal_ant_obs', d.bal_ant_obs); toggleBalAntObs(); sv('landmark_titulo', tituloLegado(d.landmark_titulo));
   sv('landmark_num', d.landmark_num); sv('landmark_quem', d.landmark_quem);
   sv('estudos', d.estudos); sv('tronco', d.tronco); sv('data_aprov', d.data_aprov);
   limparDinamicos();

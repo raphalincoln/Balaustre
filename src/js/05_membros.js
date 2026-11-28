@@ -80,23 +80,33 @@ async function abrirModalMembro(membro) {
 
   const cont = document.getElementById('m-lojas-checks');
   cont.innerHTML = '';
+  // v027: lista alinhada (caixa + nome à esquerda, "Principal" à direita).
+  // "Principal" só fica disponível para lojas marcadas.
   lojasMostrar.forEach(l => {
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 6px;border-radius:2px';
-    row.onmouseover = () => row.style.background = 'rgba(184,151,42,.06)';
-    row.onmouseout = () => row.style.background = '';
+    row.className = 'mlj-row';
     const checked = lojasDoMembro.includes(l.id) || (!membro && l.id === currentLoja.id);
-    const isPrincipal = membro?.loja_principal_id === l.id || (!membro && l.id === currentLoja.id && checked);
+    const isPrincipal = checked && (membro?.loja_principal_id === l.id || (!membro && l.id === currentLoja.id));
     row.innerHTML = `
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;flex:1">
-        <input type="checkbox" class="mlj-check" value="${l.id}" ${checked?'checked':''} style="cursor:pointer">
-        ${l.nome}
+      <label class="mlj-loja">
+        <input type="checkbox" class="mlj-check" value="${l.id}" ${checked?'checked':''}>
+        <span>${l.nome}</span>
       </label>
-      <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:var(--mid)" title="Definir como loja principal">
-        <input type="radio" name="m-loja-principal" class="mlj-principal" value="${l.id}" ${isPrincipal?'checked':''} style="cursor:pointer">
-        Principal
+      <label class="mlj-princ" title="Definir como loja principal">
+        <input type="radio" name="m-loja-principal" class="mlj-principal" value="${l.id}" ${isPrincipal?'checked':''} ${checked?'':'disabled'}>
+        <span>Principal</span>
       </label>
     `;
+    const chk = row.querySelector('.mlj-check'), rad = row.querySelector('.mlj-principal');
+    chk.addEventListener('change', () => {
+      rad.disabled = !chk.checked;
+      if (!chk.checked) rad.checked = false;
+      // sem principal marcada, a primeira loja marcada vira principal
+      if (!cont.querySelector('.mlj-principal:checked')) {
+        const primeira = cont.querySelector('.mlj-check:checked');
+        if (primeira) primeira.closest('.mlj-row').querySelector('.mlj-principal').checked = true;
+      }
+    });
     cont.appendChild(row);
   });
 
