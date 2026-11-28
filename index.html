@@ -2332,11 +2332,12 @@ function listaNomes(nomes) {
 
 // ─── Campos obrigatórios para a redação ─────────────────────────
 const CAMPOS_OBRIGATORIOS = [
+  // Abertura
   ['num_bal', 'Nº do Balaústre'], ['data_sessao', 'Data da sessão'], ['hora_abert', 'Hora de abertura'],
-  ['grau', 'Grau da sessão'], ['tipo', 'Tipo de sessão'], ['vm', 'Nome de quem preside'],
-  ['vig1', '1º Vigilante'], ['vig2', '2º Vigilante'], ['orad', 'Orador'], ['sec', 'Secretário'],
-  ['landmark_num', 'Número do Landmark'], ['tronco', 'Tronco (valor)'],
-  ['hora_enc', 'Hora de encerramento'], ['data_aprov', 'Data prevista de aprovação']
+  ['chanc', 'Chanceler'],
+  // Encerramento
+  ['hora_enc', 'Hora de encerramento'], ['sec', 'Secretário'], ['vm', 'Nome de quem preside'],
+  ['orad', 'Orador'], ['data_aprov', 'Data prevista de aprovação']
 ];
 function marcarObrigatorios() {
   CAMPOS_OBRIGATORIOS.forEach(([id]) => {
@@ -2419,7 +2420,8 @@ function montarBalaustre() {
   const lm = String(v('landmark_num') || '').padStart(2, '0');
   const quem = sym(v('landmark_quem'));
   const explicou = !quem || mesmoNome(quem, vm) ? tituloVM(v('landmark_titulo')) : `Ir∴ ${quem}`;
-  p(`Expediente: Conforme o Decreto 003/2015, deveria ser lido um Landmark. O Landmark nº ${lm} foi lido e explicado pelo ${explicou}.`);
+  p('Expediente: Conforme o Decreto 003/2015, deveria ser lido um Landmark.'
+    + (v('landmark_num') ? ` O Landmark nº ${lm} foi lido e explicado pelo ${explicou}.` : ''));
 
   // 6. Bolsa (agrupada por tema, na ordem em que aparecem)
   const bolsa = bolsas.map(id => ({ ir: sym(v('bs_ir_' + id)).trim(), tema: sym(v('bs_tema_' + id)).trim() })).filter(x => x.ir);
