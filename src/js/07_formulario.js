@@ -8,6 +8,15 @@ function toggleBalAntObs() {
   if (!show) document.getElementById('bal_ant_obs').value = '';
 }
 
+// v023: Irmãos Expertos só aparecem (e só entram no documento) em sessão Iniciática
+function toggleExpertos() {
+  const el = document.getElementById('expertos_wrap');
+  if (el) el.style.display = v('tipo') === 'Iniciática' ? '' : 'none';
+}
+function expertos() {
+  return v('tipo') === 'Iniciática' ? [v('exp1'), v('exp2'), v('exp3')] : ['', '', ''];
+}
+
 // Retorna a frase do parágrafo "balaústre anterior" ajustada ao caso
 // Formata valor numérico do tronco em padrão brasileiro (ex: 165,00)
 function formatarTronco(input) {

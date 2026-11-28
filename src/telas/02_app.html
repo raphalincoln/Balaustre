@@ -51,9 +51,8 @@
             <select id="grau"><option value="">— Carregando... —</option></select>
           </div>
           <div class="field"><label>Tipo de sessão</label>
-            <select id="tipo"><option>Ordinária</option><option>Magna</option><option>Solene</option><option>Fúnebre</option><option>Iniciática</option></select>
+            <select id="tipo" onchange="toggleExpertos()"><option>Ordinária</option><option>Magna</option><option>Solene</option><option>Fúnebre</option><option>Iniciática</option></select>
           </div>
-          <div class="field"><label>Hora de encerramento</label><input type="time" id="hora_enc"></div>
         </div>
       </div>
 
@@ -80,13 +79,21 @@
           <div class="field"><label>1º Diácono</label><input type="text" list="ob-dl" id="diac1" autocomplete="off"></div>
           <div class="field"><label>2º Diácono</label><input type="text" list="ob-dl" id="diac2" autocomplete="off"></div>
           <div class="field"><label>Hospitaleiro</label><input type="text" list="ob-dl" id="hosp" autocomplete="off"></div>
-          <div class="field"><label>Guarda do Templo Externo</label><input type="text" list="ob-dl" id="gte" autocomplete="off"></div>
           <div class="field"><label>Guarda do Templo Interno</label><input type="text" list="ob-dl" id="gti" autocomplete="off"></div>
-          <div class="field"><label>Porta-Bandeira</label><input type="text" list="ob-dl" id="pbandeira" autocomplete="off"></div>
-          <div class="field"><label>Porta-Espada</label><input type="text" list="ob-dl" id="pespada" autocomplete="off"></div>
-          <div class="field"><label>Assessor Jurídico</label><input type="text" list="ob-dl" id="ajur" autocomplete="off"></div>
-          <div class="field"><label>Bibliotecário</label><input type="text" list="ob-dl" id="biblio" autocomplete="off"></div>
           <div class="field"><label>Mestre de Harmonia</label><input type="text" list="ob-dl" id="mharm" autocomplete="off"></div>
+        </div>
+        <!-- v023: cargos fora do padrão da Mesa. Ficam ocultos só para preservar o valor de balaústres antigos. -->
+        <div style="display:none">
+          <input type="text" id="gte"><input type="text" id="pbandeira"><input type="text" id="pespada">
+          <input type="text" id="ajur"><input type="text" id="biblio">
+        </div>
+        <div id="expertos_wrap" style="display:none;margin-bottom:1rem;padding-top:.8rem;border-top:.5px solid var(--border2)">
+          <div class="card-title" style="margin-bottom:.6rem">Irmãos Expertos — Sessão Iniciática</div>
+          <div class="g3">
+            <div class="field"><label>1º Experto</label><input type="text" list="ob-dl" id="exp1" autocomplete="off"></div>
+            <div class="field"><label>2º Experto</label><input type="text" list="ob-dl" id="exp2" autocomplete="off"></div>
+            <div class="field"><label>3º Experto</label><input type="text" list="ob-dl" id="exp3" autocomplete="off"></div>
+          </div>
         </div>
         <div style="border-top:.5px solid var(--border2);padding-top:.8rem">
           <div class="card-title" style="margin-bottom:.6rem">Participantes Adicionais</div>
@@ -105,11 +112,11 @@
         <option value="Mestre de Cerimônias"><option value="1º Diácono"><option value="2º Diácono">
         <option value="Hospitaleiro"><option value="Guarda do Templo Externo"><option value="Guarda do Templo Interno">
         <option value="Porta-Bandeira"><option value="Porta-Espada"><option value="Assessor Jurídico">
-        <option value="Bibliotecário"><option value="Mestre de Harmonia">
+        <option value="Bibliotecário"><option value="Mestre de Harmonia"><option value="Experto">
       </datalist>
       <datalist id="ob-dl"></datalist>
 
-      <div class="card"><div class="card-title">III — Balaústre Anterior</div>
+      <div class="card"><div class="card-title">III — Leitura do Balaústre Anterior</div>
         <div class="g2">
           <div class="field"><label>Resultado da votação</label>
             <select id="bal_ant" onchange="toggleBalAntObs()">
@@ -127,17 +134,7 @@
         </div>
       </div>
 
-      <div class="card"><div class="card-title">IV — Bolsa de Propostas e Informações</div>
-        <div id="bolsa_list"></div>
-        <button class="btn-add" onclick="addBolsa()">+ Adicionar proposta</button>
-      </div>
-
-      <div class="card"><div class="card-title">V — Ordem do Dia</div>
-        <div id="ordem_list"></div>
-        <button class="btn-add" onclick="addOrdem()">+ Adicionar item</button>
-      </div>
-
-      <div class="card"><div class="card-title">VI — Expediente — Landmark (Decreto 003/2015)</div>
+      <div class="card"><div class="card-title">IV — Expediente — Landmark (Decreto 003/2015)</div>
         <div class="g3">
           <div class="field"><label>Número do Landmark</label><input type="number" id="landmark_num" min="1"></div>
           <div class="field"><label>Título de quem presidiu</label>
@@ -150,6 +147,16 @@
         </div>
       </div>
 
+      <div class="card"><div class="card-title">V — Bolsa de Propostas e Informações</div>
+        <div id="bolsa_list"></div>
+        <button class="btn-add" onclick="addBolsa()">+ Adicionar proposta</button>
+      </div>
+
+      <div class="card"><div class="card-title">VI — Ordem do Dia</div>
+        <div id="ordem_list"></div>
+        <button class="btn-add" onclick="addOrdem()">+ Adicionar item</button>
+      </div>
+
       <div class="card"><div class="card-title">VII — Tempo de Estudos</div>
         <div class="field"><label>Descrição</label><textarea id="estudos" placeholder="Descreva o conteúdo estudado na sessão..."></textarea></div>
       </div>
@@ -160,7 +167,7 @@
         </div>
       </div>
 
-      <div class="card"><div class="card-title">IX — A Palavra a Bem da Ordem</div>
+      <div class="card"><div class="card-title">IX — A Palavra a Bem da Ordem e do Quadro em Particular</div>
         <span class="col-tag tag-sul">Coluna do Sul</span>
         <div id="sul_list"></div>
         <button class="btn-add" onclick="addPalavra('sul')" style="margin-bottom:.8rem">+ Adicionar</button>
@@ -174,8 +181,11 @@
         <button class="btn-add" onclick="addPalavra('ori')">+ Adicionar</button>
       </div>
 
-      <div class="card"><div class="card-title">X — Data de Aprovação</div>
-        <div class="field" style="max-width:200px"><label>Data prevista</label><input type="date" id="data_aprov"></div>
+      <div class="card"><div class="card-title">X — Encerramento</div>
+        <div class="g2">
+          <div class="field" style="max-width:200px"><label>Hora de encerramento</label><input type="time" id="hora_enc"></div>
+          <div class="field" style="max-width:200px"><label>Data prevista de aprovação</label><input type="date" id="data_aprov"></div>
+        </div>
       </div>
 
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap">

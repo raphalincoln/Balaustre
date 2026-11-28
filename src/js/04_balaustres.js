@@ -219,7 +219,7 @@ function carregarFormulario(b) {
   sv('num_bal', b.num_balaustre); sv('data_sessao', b.data_sessao);
   // Popular graus e selecionar o valor salvo (nome ritual)
   popularSelectGrauBalaustre(b.grau_sessao);
-  sv('tipo', b.tipo_sessao);
+  sv('tipo', b.tipo_sessao); sv('exp1', d.exp1); sv('exp2', d.exp2); sv('exp3', d.exp3); toggleExpertos();
   sv('hora_abert', d.hora_abert); sv('hora_enc', d.hora_enc);
   sv('vm_titulo', d.vm_titulo); sv('vm', d.vm);
   sv('vig1', d.vig1); sv('vig2', d.vig2); sv('orad', d.orad); sv('sec', d.sec);
@@ -339,6 +339,6 @@ function coletarDados() {
   const sulItems    = palavras.sul.map(id=>({ir:v('pw_ir_'+id).trim(),txt:v('pw_txt_'+id).trim()})).filter(x=>x.ir||x.txt);
   const norItems    = palavras.nor.map(id=>({ir:v('pw_ir_'+id).trim(),txt:v('pw_txt_'+id).trim()})).filter(x=>x.ir||x.txt);
   const oriItems    = palavras.ori.map(id=>({ir:v('pw_ir_'+id).trim(),txt:v('pw_txt_'+id).trim()})).filter(x=>x.ir||x.txt);
-  return { hora_abert:v('hora_abert'),hora_enc:v('hora_enc'),vm_titulo:v('vm_titulo'),vm:v('vm'),vig1:v('vig1'),vig2:v('vig2'),orad:v('orad'),sec:v('sec'),tes:v('tes'),chanc:v('chanc'),mcer:v('mcer'),diac1:v('diac1'),diac2:v('diac2'),hosp:v('hosp'),gte:v('gte'),gti:v('gti'),pbandeira:v('pbandeira'),pespada:v('pespada'),ajur:v('ajur'),biblio:v('biblio'),mharm:v('mharm'),bal_ant:v('bal_ant'),bal_ant_obs:v('bal_ant_obs'),landmark_titulo:v('landmark_titulo'),landmark_num:v('landmark_num'),landmark_quem:v('landmark_quem'),estudos:v('estudos'),tronco:v('tronco'),data_aprov:v('data_aprov'),bolsaItems,ordemItems,extrasItems,sulItems,norItems,oriItems };
+  return { hora_abert:v('hora_abert'),hora_enc:v('hora_enc'),vm_titulo:v('vm_titulo'),vm:v('vm'),vig1:v('vig1'),vig2:v('vig2'),orad:v('orad'),sec:v('sec'),tes:v('tes'),chanc:v('chanc'),mcer:v('mcer'),diac1:v('diac1'),diac2:v('diac2'),hosp:v('hosp'),gte:v('gte'),gti:v('gti'),pbandeira:v('pbandeira'),pespada:v('pespada'),ajur:v('ajur'),biblio:v('biblio'),mharm:v('mharm'),exp1:expertos()[0],exp2:expertos()[1],exp3:expertos()[2],bal_ant:v('bal_ant'),bal_ant_obs:v('bal_ant_obs'),landmark_titulo:v('landmark_titulo'),landmark_num:v('landmark_num'),landmark_quem:v('landmark_quem'),estudos:v('estudos'),tronco:v('tronco'),data_aprov:v('data_aprov'),bolsaItems,ordemItems,extrasItems,sulItems,norItems,oriItems };
 }
 
