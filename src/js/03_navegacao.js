@@ -83,3 +83,17 @@ function lsAprovar(lojaId, id, aprovado) {
   if (i >= 0) { lista[i].aprovado = aprovado; lsSave(lojaId, lista); }
 }
 
+
+// v029: no celular as tabelas viram cartões; cada célula recebe o título da sua coluna
+function rotularTabela(tbl) {
+  const titulos = [...tbl.querySelectorAll('thead th')].map(th => th.textContent.trim());
+  tbl.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => {
+    if (!td.hasAttribute('data-label') && td.colSpan === 1) td.setAttribute('data-label', titulos[i] || '');
+  }));
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('table.tbl').forEach(tbl => {
+    const tb = tbl.querySelector('tbody');
+    if (tb) new MutationObserver(() => rotularTabela(tbl)).observe(tb, { childList: true, subtree: true });
+  });
+});

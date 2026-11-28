@@ -76,6 +76,11 @@
       <button class="btn-primary" onclick="salvarMembro()">Salvar</button>
     </div>
     <div class="status-bar" id="membro-status"></div>
+    <!-- v029: remoção separada, só ao editar, com confirmação pelo nome -->
+    <div id="m-zona-perigo" class="zona-perigo" style="display:none">
+      <div class="zona-perigo-txt">Remover este membro da loja <strong id="m-zona-loja"></strong>. O cadastro dele continua existindo.</div>
+      <button class="btn-perigo" onclick="confirmarRemocaoMembro()">Remover da loja</button>
+    </div>
   </div>
 </div>
 

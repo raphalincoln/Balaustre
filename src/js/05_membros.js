@@ -37,7 +37,6 @@ async function carregarMembros() {
       <td>${m.contato||'—'}</td>
       <td><div class="tbl-actions">
         <button class="btn-link" onclick="editarMembro('${m.id}')">Editar</button>
-        <button class="btn-link" style="color:var(--danger)" onclick="removerMembro('${m.id}')">Remover</button>
       </div></td>`;
     tbody.appendChild(tr);
   });
@@ -46,6 +45,8 @@ async function carregarMembros() {
 async function abrirModalMembro(membro) {
   document.getElementById('modal-membro-title').textContent = membro ? 'Editar Membro' : 'Cadastrar Membro';
   document.getElementById('m-id').value = membro?.id || '';
+  document.getElementById('m-zona-perigo').style.display = membro ? '' : 'none';
+  document.getElementById('m-zona-loja').textContent = currentLoja?.nome || '';
   document.getElementById('m-nome').value = membro?.nome || '';
   document.getElementById('m-senha').value = '';
   document.getElementById('m-contato').value = membro?.contato || '';
@@ -180,8 +181,20 @@ async function salvarMembro() {
   }
 }
 
-async function removerMembro(id) {
-  if (!confirm('Remover este membro da loja?')) return;
+// v029: confirmação digitando o nome do membro
+async function confirmarRemocaoMembro() {
+  const id = document.getElementById('m-id').value;
+  const nome = document.getElementById('m-nome').value.trim();
+  if (!id) return;
+  const digitado = prompt(`Para remover "${nome}" da loja ${currentLoja?.nome || ''}, digite o nome dele exatamente como aparece:`);
+  if (digitado === null) return;
+  if (digitado.trim().toLowerCase() !== nome.toLowerCase()) { alert('O nome não confere. Nada foi removido.'); return; }
+  closeModal('modal-membro');
+  await removerMembro(id, true);
+}
+
+async function removerMembro(id, confirmado) {
+  if (!confirmado) return;
   if (DB_CONFIGURED) {
     try {
       await db.from('usuario_lojas').delete().eq('usuario_id', id).eq('loja_id', currentLoja.id);

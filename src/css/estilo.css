@@ -146,3 +146,32 @@ body{background:var(--dark);color:var(--text);font-family:'Crimson Pro',Georgia,
 .mlj-princ{font-size:11px;color:var(--mid)}
 .mlj-princ input:disabled + span{opacity:.4}
 .mlj-princ input:disabled{cursor:not-allowed}
+
+/* v029: remover membro (zona separada) */
+.zona-perigo{margin-top:1.4rem;padding-top:1rem;border-top:.5px dashed rgba(192,57,43,.4);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.zona-perigo-txt{font-size:12px;color:var(--mid);flex:1;min-width:200px}
+.btn-perigo{background:none;border:1px solid var(--danger,#c0392b);color:var(--danger,#c0392b);padding:8px 14px;font-family:'Crimson Pro',serif;font-size:13px;cursor:pointer;border-radius:2px}
+.btn-perigo:hover{background:var(--danger,#c0392b);color:#fff}
+
+/* v029: celular — topo em duas linhas e tabelas em cartões */
+.topbar-break{display:none}
+@media(max-width:700px){
+  .topbar{padding:.6rem .8rem;gap:6px 8px}
+  .topbar-title{font-size:14px;line-height:1.25}
+  .topbar-break{display:block;flex-basis:100%;height:0}
+  .loja-selector{flex:1;min-width:0;max-width:100%}
+  .topbar-user{display:none}
+  .nav-tabs{overflow-x:auto;white-space:nowrap}
+  .tbl, .tbl tbody, .tbl tr, .tbl td{display:block;width:100%}
+  .tbl thead{display:none}
+  .tbl tr{margin-bottom:10px;border:.5px solid var(--border);border-radius:3px;background:var(--parch);overflow:hidden}
+  .tbl td{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:.5px solid var(--border2);padding:7px 12px;text-align:right}
+  .tbl td::before{content:attr(data-label);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);text-align:left;flex-shrink:0}
+  .tbl td:last-child{border-bottom:none}
+  .tbl td[data-label=""]::before, .tbl td:not([data-label])::before{display:none}
+  .tbl td[data-label="Ações"]{justify-content:flex-start;flex-wrap:wrap;text-align:left}
+  .tbl td[data-label="Ações"]::before{display:none}
+  .tbl td[data-label="Ações"] .tbl-actions{gap:14px}
+  .tbl td[data-label="Ações"] .btn-link{font-size:14px;padding:4px 0}
+  .tbl tr:hover td{background:var(--parch)}
+}
