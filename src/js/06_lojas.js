@@ -86,12 +86,37 @@ async function popularSelectGrauBalaustre(valorSelecionado) {
   sel.appendChild(grpFil);
 }
 
+// ─── Coordenadas: exibição no padrão internacional (ISO 6709, graus/min/seg) ───
+// Só muda a forma de mostrar. O valor gravado no banco fica como está, a não
+// ser que o usuário altere o campo.
+function formatarCoord(valor, hemisferio) {
+  const txt = String(valor || '').trim();
+  // Com símbolos (° ' ") a vírgula é casa decimal; sem símbolos ("23,32,51") ela separa g/m/s
+  const nums = /[°'′"″]/.test(txt) ? txt.match(/\d+(?:[.,]\d+)?/g) : txt.match(/\d+(?:\.\d+)?/g);
+  if (!nums || nums.length < 2) return txt;           // formato desconhecido: mostra como está
+  const [g, m, s = '0'] = nums.map(n => n.replace(',', '.'));
+  const p2 = n => { const [i, d] = n.split('.'); return i.padStart(2, '0') + (d ? '.' + d : ''); };
+  return `${parseInt(g, 10)}°${p2(m)}′${p2(s)}″ ${hemisferio}`;
+}
+function mostrarCoord(id, valor, hemisferio) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.dataset.original = valor || '';
+  el.value = el.dataset.formatado = formatarCoord(valor, hemisferio);
+}
+function valorCoord(id) {
+  const el = document.getElementById(id);
+  if (!el) return '';
+  return el.value === el.dataset.formatado ? (el.dataset.original || '') : el.value;
+}
+
 async function abrirModalLoja() {
   document.getElementById('modal-loja-title').textContent = 'Cadastrar Loja';
   ['lj-id','lj-nome','lj-numero','lj-padroeiro','lj-fundacao-cv','lj-fundacao-vl',
    'lj-oriente','lj-estado','lj-rua','lj-rua-num','lj-bairro',
    'lj-altitude','lj-alt-ext','lj-lat','lj-lon','lj-lat-ext','lj-lon-ext',
    'lj-logo-b64'].forEach(id => svLoja(id,''));
+  mostrarCoord('lj-lat', '', 'S'); mostrarCoord('lj-lon', '', 'W');
   document.getElementById('lj-rito').value = 'REAA';
   document.getElementById('lj-padroeiro').value = 'São João';
   await carregarGraus();
@@ -116,7 +141,7 @@ async function editarLoja(id) {
   svLoja('lj-oriente', loja.oriente); svLoja('lj-estado', loja.estado);
   svLoja('lj-rua', loja.rua); svLoja('lj-rua-num', loja.rua_num); svLoja('lj-bairro', loja.bairro);
   svLoja('lj-altitude', loja.altitude); svLoja('lj-alt-ext', loja.alt_ext);
-  svLoja('lj-lat', loja.lat); svLoja('lj-lon', loja.lon);
+  mostrarCoord('lj-lat', loja.lat, 'S'); mostrarCoord('lj-lon', loja.lon, 'W');
   svLoja('lj-lat-ext', loja.lat_ext); svLoja('lj-lon-ext', loja.lon_ext);
   svLoja('lj-logo-b64', loja.logo_b64||'');
   await carregarGraus();
@@ -211,7 +236,7 @@ async function salvarLoja() {
     oriente: vl('lj-oriente'), estado: vl('lj-estado'),
     rua: vl('lj-rua'), rua_num: vl('lj-rua-num'), bairro: vl('lj-bairro'),
     altitude: vl('lj-altitude'), alt_ext: vl('lj-alt-ext'),
-    lat: vl('lj-lat'), lon: vl('lj-lon'),
+    lat: valorCoord('lj-lat'), lon: valorCoord('lj-lon'),
     lat_ext: vl('lj-lat-ext'), lon_ext: vl('lj-lon-ext'),
     logo_b64: vl('lj-logo-b64'),
     grau_padrao_id: parseInt(vl('lj-grau-padrao')) || null

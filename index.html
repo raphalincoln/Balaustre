@@ -515,8 +515,8 @@ body{background:var(--dark);color:var(--text);font-family:'Crimson Pro',Georgia,
     <div style="margin-bottom:.9rem;padding:.8rem;background:rgba(184,151,42,.05);border:.5px solid var(--border2);border-radius:1px">
       <div class="card-title" style="margin-bottom:.7rem">Coordenadas Geográficas</div>
       <div class="g2">
-        <div class="field"><label>Latitude Sul (graus, min, seg)</label><input type="text" id="lj-lat" placeholder="ex: 23°32'51''"></div>
-        <div class="field"><label>Longitude Oeste (graus, min, seg)</label><input type="text" id="lj-lon" placeholder="ex: 46°38'10''"></div>
+        <div class="field"><label>Latitude (ISO 6709)</label><input type="text" id="lj-lat" placeholder="ex: 23°32′51″ S"></div>
+        <div class="field"><label>Longitude (ISO 6709)</label><input type="text" id="lj-lon" placeholder="ex: 46°38′10″ W"></div>
         <div class="field"><label>Latitude — texto por extenso</label><input type="text" id="lj-lat-ext" placeholder="vinte e três graus, trinta e dois minutos e cinquenta e um segundos"></div>
         <div class="field"><label>Longitude — texto por extenso</label><input type="text" id="lj-lon-ext" placeholder="quarenta e seis graus, trinta e oito minutos e dez segundos"></div>
         <div class="field"><label>Altitude — texto por extenso</label><input type="text" id="lj-alt-ext" placeholder="setecentos e sessenta"></div>
@@ -1539,12 +1539,37 @@ async function popularSelectGrauBalaustre(valorSelecionado) {
   sel.appendChild(grpFil);
 }
 
+// ─── Coordenadas: exibição no padrão internacional (ISO 6709, graus/min/seg) ───
+// Só muda a forma de mostrar. O valor gravado no banco fica como está, a não
+// ser que o usuário altere o campo.
+function formatarCoord(valor, hemisferio) {
+  const txt = String(valor || '').trim();
+  // Com símbolos (° ' ") a vírgula é casa decimal; sem símbolos ("23,32,51") ela separa g/m/s
+  const nums = /[°'′"″]/.test(txt) ? txt.match(/\d+(?:[.,]\d+)?/g) : txt.match(/\d+(?:\.\d+)?/g);
+  if (!nums || nums.length < 2) return txt;           // formato desconhecido: mostra como está
+  const [g, m, s = '0'] = nums.map(n => n.replace(',', '.'));
+  const p2 = n => { const [i, d] = n.split('.'); return i.padStart(2, '0') + (d ? '.' + d : ''); };
+  return `${parseInt(g, 10)}°${p2(m)}′${p2(s)}″ ${hemisferio}`;
+}
+function mostrarCoord(id, valor, hemisferio) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.dataset.original = valor || '';
+  el.value = el.dataset.formatado = formatarCoord(valor, hemisferio);
+}
+function valorCoord(id) {
+  const el = document.getElementById(id);
+  if (!el) return '';
+  return el.value === el.dataset.formatado ? (el.dataset.original || '') : el.value;
+}
+
 async function abrirModalLoja() {
   document.getElementById('modal-loja-title').textContent = 'Cadastrar Loja';
   ['lj-id','lj-nome','lj-numero','lj-padroeiro','lj-fundacao-cv','lj-fundacao-vl',
    'lj-oriente','lj-estado','lj-rua','lj-rua-num','lj-bairro',
    'lj-altitude','lj-alt-ext','lj-lat','lj-lon','lj-lat-ext','lj-lon-ext',
    'lj-logo-b64'].forEach(id => svLoja(id,''));
+  mostrarCoord('lj-lat', '', 'S'); mostrarCoord('lj-lon', '', 'W');
   document.getElementById('lj-rito').value = 'REAA';
   document.getElementById('lj-padroeiro').value = 'São João';
   await carregarGraus();
@@ -1569,7 +1594,7 @@ async function editarLoja(id) {
   svLoja('lj-oriente', loja.oriente); svLoja('lj-estado', loja.estado);
   svLoja('lj-rua', loja.rua); svLoja('lj-rua-num', loja.rua_num); svLoja('lj-bairro', loja.bairro);
   svLoja('lj-altitude', loja.altitude); svLoja('lj-alt-ext', loja.alt_ext);
-  svLoja('lj-lat', loja.lat); svLoja('lj-lon', loja.lon);
+  mostrarCoord('lj-lat', loja.lat, 'S'); mostrarCoord('lj-lon', loja.lon, 'W');
   svLoja('lj-lat-ext', loja.lat_ext); svLoja('lj-lon-ext', loja.lon_ext);
   svLoja('lj-logo-b64', loja.logo_b64||'');
   await carregarGraus();
@@ -1664,7 +1689,7 @@ async function salvarLoja() {
     oriente: vl('lj-oriente'), estado: vl('lj-estado'),
     rua: vl('lj-rua'), rua_num: vl('lj-rua-num'), bairro: vl('lj-bairro'),
     altitude: vl('lj-altitude'), alt_ext: vl('lj-alt-ext'),
-    lat: vl('lj-lat'), lon: vl('lj-lon'),
+    lat: valorCoord('lj-lat'), lon: valorCoord('lj-lon'),
     lat_ext: vl('lj-lat-ext'), lon_ext: vl('lj-lon-ext'),
     logo_b64: vl('lj-logo-b64'),
     grau_padrao_id: parseInt(vl('lj-grau-padrao')) || null
