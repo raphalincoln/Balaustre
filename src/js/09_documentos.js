@@ -10,39 +10,9 @@ async function gerarPDF() {
   const num = parseInt(v('num_bal'));
   if (!num) { setFormStatus('Preencha o número do balaústre.', 'err'); return; }
   const loja = currentLoja || {};
-  const nomeArquivo = loja.nome + ' - Balaustre ' + String(num).padStart(3,'0');
-  const conteudo = buildTextoPDF();
-  const logoSrc = logoDaLoja(loja);   // v031: sem símbolo próprio → GLMM
-  const cab = montarBalaustre().cabecalho;
-  const nomeLojaHeader = cab.loja + (cab.fundacao ? '<div class="hdr-fund">' + cab.fundacao + '</div>' : '');
-
-  const css = 'body{font-family:"Times New Roman",serif;font-size:12pt;margin:2.5cm 2.5cm 2.5cm 2.5cm;line-height:1.6;text-align:justify}'
-    + '.pdf-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #333;margin-bottom:14px}'
-    + '.pdf-header img{width:70px;height:70px;object-fit:contain}'
-    + '.pdf-header .hdr-title{flex:1;text-align:center;font-family:"Times New Roman",serif;font-size:16pt;font-weight:normal}'
-    + '.pdf-header .hdr-fund{font-size:11pt;margin-top:2px}'
-    + 'h1{text-align:center;font-size:13pt;margin-bottom:4px}'
-    + 'h2{text-align:center;font-size:12pt;font-style:italic;margin-bottom:16px}'
-    + 'p{margin-bottom:8px}.cargo{margin-left:20px}'
-    + '.coluna-titulo{margin-top:14px;font-weight:bold}.coluna-item{margin-left:30px}'
-    + '.assinatura{margin-top:70px;display:flex;justify-content:space-between;text-align:center}'
-    + '.assinatura div{flex:1;border-top:1px solid #333;padding-top:6px;margin:0 20px}'
-    + '@media print{@page{margin:1.5cm 2cm 2cm 2cm}.no-print{display:none} .pdf-header{position:running(header)} @page{@top-center{content:element(header)}}}';
-
-  const headerHtml = '<div class="pdf-header">'
-    + (logoSrc ? '<img src="' + logoSrc + '" alt="">' : '<div style="width:70px"></div>')
-    + '<div class="hdr-title">' + nomeLojaHeader + '</div>'
-    + (logoSrc ? '<img src="' + logoSrc + '" alt="">' : '<div style="width:70px"></div>')
-    + '</div>';
-
-  const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + nomeArquivo + '</title>'
-    + '<style>' + css + '</style></head><body>'
-    + headerHtml
-    + conteudo
-    + assinaturasHtml()
-    + '<div class="no-print" style="text-align:center;margin-top:20px">'
-    + '<button onclick="window.print()" style="padding:10px 30px;font-size:14px;cursor:pointer;background:#b8972a;color:#fff;border:none;border-radius:3px">Imprimir / Salvar PDF</button>'
-    + '</div></body></html>';
+  const titulo = (loja.nome || 'Loja') + ' - Balaustre ' + String(num).padStart(3,'0');
+  const html = documentoHtml(titulo, '', '<div class="no-print" style="text-align:center;margin-top:20px">'
+    + '<button onclick="window.print()" style="padding:10px 30px;font-size:14px;cursor:pointer;background:#b8972a;color:#fff;border:none;border-radius:3px">Imprimir / Salvar PDF</button></div>');
   const win = window.open('', '_blank');
   win.document.open();
   win.document.write(html);
@@ -50,12 +20,43 @@ async function gerarPDF() {
   setTimeout(function(){ try { win.print(); } catch(e){} }, 600);
 }
 
+// v032: página do PDF com a mesma aparência do Word
+// (Georgia 12, entrelinha 1,5, justificado, cargos em lista 11, cabeçalho com símbolo dos dois lados,
+//  margens do Word; o cabeçalho se repete em cada página, como no Word)
+function documentoHtml(titulo, antes, depois) {
+  const loja = currentLoja || {};
+  const logo = logoDaLoja(loja);
+  const cab = montarBalaustre().cabecalho;
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const css = '@page{size:A4;margin:1.25cm 2.74cm 2.5cm 2.5cm}'
+    + 'body{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.5;text-align:justify;color:#000}'
+    + '@media screen{body{max-width:15.8cm;margin:1cm auto;padding:0 1cm}}'
+    + 'table.pg{width:100%;border-collapse:collapse}table.pg td{padding:0;vertical-align:top}'
+    + '.cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:.9cm}'
+    + '.cab img{width:3cm;height:3cm;object-fit:contain}'
+    + '.cab .t{flex:1;text-align:center;font-size:18pt;line-height:1.25;white-space:nowrap}'
+    + 'p{margin:0 0 10pt}'
+    + 'ul.cargos{margin:0 0 15.7pt;padding-left:1.27cm;font-size:11pt;line-height:1.08}ul.cargos li{margin:0}'
+    + '.assinatura{display:flex;justify-content:space-between;margin-top:1.6cm;padding:0 .3cm;break-inside:avoid}'
+    + '@media print{.no-print{display:none}}';
+  const cabecalho = '<div class="cab"><img src="' + logo + '" alt=""><div class="t">' + esc(cab.loja)
+    + (cab.fundacao ? '<br>' + esc(cab.fundacao) : '') + '</div><img src="' + logo + '" alt=""></div>';
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + esc(titulo) + '</title>'
+    + '<style>' + css + '</style></head><body>' + (antes || '')
+    + '<table class="pg"><thead><tr><td>' + cabecalho + '</td></tr></thead><tbody><tr><td>'
+    + buildTextoPDF() + assinaturasHtml()
+    + '</td></tr></tbody></table>' + (depois || '') + '</body></html>';
+}
 
 function buildTextoPDF() {
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return montarBalaustre().blocos.map(b => b.tipo === 'cargo'
-    ? `<p class="cargo">${esc(b.texto)}</p>`
-    : `<p>${esc(b.texto)}</p>`).join('\n');
+  let html = '', lista = false;
+  montarBalaustre().blocos.forEach(b => {
+    if (b.tipo === 'cargo' && !lista) { html += '<ul class="cargos">'; lista = true; }
+    if (b.tipo !== 'cargo' && lista) { html += '</ul>'; lista = false; }
+    html += b.tipo === 'cargo' ? `<li>${esc(b.texto)}</li>` : `<p>${esc(b.texto)}</p>`;
+  });
+  return html + (lista ? '</ul>' : '');
 }
 
 async function baixarDocx() {

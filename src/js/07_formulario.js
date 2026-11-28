@@ -56,7 +56,6 @@ async function previewBalaustre(id) {
 
   const loja = currentLoja || {};
   const num = data.num_balaustre;
-  const conteudo = buildTextoPDF();
   const nomeArq = loja.nome + ' - Balaústre ' + String(num).padStart(3,'0');
 
   // Restaura estado
@@ -68,32 +67,12 @@ async function previewBalaustre(id) {
 
   const geradoEm = new Date().toLocaleString('pt-BR');
 
-  const css = [
-    'body{font-family:"Times New Roman",serif;font-size:12pt;margin:2.5cm;line-height:1.6;text-align:justify;color:#111}',
-    'h1{text-align:center;font-size:13pt;margin-bottom:4px}',
-    'h2{text-align:center;font-size:12pt;font-style:italic;margin-bottom:6px}',
-    '.status-wrap{text-align:center;margin-bottom:16px}',
-    'p{margin-bottom:8px}.cargo{margin-left:20px}',
-    '.coluna-titulo{margin-top:14px;font-weight:bold}.coluna-item{margin-left:30px}',
-    '.assinatura{margin-top:70px;display:flex;justify-content:space-between;text-align:center}',
-    '.assinatura div{flex:1;border-top:1px solid #333;padding-top:6px;margin:0 20px;font-size:11pt}',
-    '.page-num{text-align:right;font-size:9pt;color:#777;margin-top:30px}',
-    '@media print{@page{margin:2cm;size:A4}.no-print{display:none}}'
-  ].join('');
-
-  const html = '<!DOCTYPE html><html><head>'
-    + '<meta charset="UTF-8">'
-    + '<title>' + nomeArq + '</title>'
-    + '<style>' + css + '</style>'
-    + '</head><body>'
-    + '<div class="no-print status-wrap">' + statusBadge + '</div>'
-    + conteudo
-    + assinaturasHtml()
-    + '<div class="page-num">Gerado em ' + geradoEm + '</div>'
+  const html = documentoHtml(nomeArq,
+    '<div class="no-print" style="text-align:center;margin-bottom:16px">' + statusBadge + '</div>',
+    '<div class="no-print" style="text-align:right;font-size:9pt;color:#777;margin-top:30px">Gerado em ' + geradoEm + '</div>'
     + '<div class="no-print" style="text-align:center;margin-top:20px">'
-    +   '<button onclick="window.print()" style="padding:10px 30px;font-size:14px;cursor:pointer;background:#b8972a;color:#fff;border:none;border-radius:3px">Imprimir / Salvar PDF</button>'
-    + '</div>'
-    + '</body></html>';
+    + '<button onclick="window.print()" style="padding:10px 30px;font-size:14px;cursor:pointer;background:#b8972a;color:#fff;border:none;border-radius:3px">Imprimir / Salvar PDF</button>'
+    + '</div>');
 
   const win = window.open('', '_blank');
   win.document.open();
