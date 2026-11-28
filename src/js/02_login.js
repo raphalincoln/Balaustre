@@ -100,7 +100,7 @@ function entrarApp() {
   badge.className = 'topbar-badge ' + perfilBadgeClass(user.perfil || (user.is_admin ? 'adm_loja' : 'comum'));
 
   // Logo da loja
-  if (loja.logo_b64) document.getElementById('tb-logo').src = 'data:image/jpeg;base64,' + loja.logo_b64;
+  document.getElementById('tb-logo').src = logoDaLoja(loja);   // v031
 
   // Seletor de loja (se tiver mais de uma)
   const sel = document.getElementById('loja-selector');

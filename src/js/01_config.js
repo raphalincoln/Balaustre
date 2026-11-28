@@ -56,6 +56,10 @@ const LOJAS_FIXAS = [
   },
 ];
 
+// v031: símbolo da GLMM — usado quando a loja não tem símbolo próprio
+const LOGO_GLMM_SRC = '{{LOGO_GLMM}}';
+function logoDaLoja(loja) { return loja?.logo_b64 ? 'data:image/jpeg;base64,' + loja.logo_b64 : LOGO_GLMM_SRC; }
+
 // v019: não há mais usuários fixos no código. Login só pelo banco.
 const USUARIOS_FIXOS = [];
 // Colunas de usuarios que a API pode ler (a senha não está entre elas)

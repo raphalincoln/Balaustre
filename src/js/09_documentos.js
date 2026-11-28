@@ -12,9 +12,7 @@ async function gerarPDF() {
   const loja = currentLoja || {};
   const nomeArquivo = loja.nome + ' - Balaustre ' + String(num).padStart(3,'0');
   const conteudo = buildTextoPDF();
-  const logoSrc = loja.logo_b64
-    ? 'data:image/jpeg;base64,' + loja.logo_b64
-    : (document.getElementById('tb-logo')?.src || '');
+  const logoSrc = logoDaLoja(loja);   // v031: sem símbolo próprio → GLMM
   const cab = montarBalaustre().cabecalho;
   const nomeLojaHeader = cab.loja + (cab.fundacao ? '<div class="hdr-fund">' + cab.fundacao + '</div>' : '');
 
@@ -209,7 +207,8 @@ async function baixarDocx() {
     const zip = new JSZip();
 
     // Preparar substituição do logo se a loja tiver um próprio
-    const logoBytes = loja.logo_b64 ? Uint8Array.from(atob(loja.logo_b64), c => c.charCodeAt(0)) : null;
+    // v031: a imagem do modelo de Word é da Luz Suprema; sempre troca pelo símbolo da loja ou, sem ele, pelo da GLMM
+    const logoBytes = Uint8Array.from(atob(logoDaLoja(loja).split(',')[1]), c => c.charCodeAt(0));
 
     for (const [name, b64] of Object.entries(TPL)) {
       // Substituir imagem do logo (mesma imagem usada nos 3 headers)
