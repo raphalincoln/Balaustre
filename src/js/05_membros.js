@@ -8,8 +8,8 @@ async function carregarMembros() {
   let membros = [];
   if (DB_CONFIGURED) {
     try {
-      const { data } = await db.from('usuario_lojas').select(`usuarios(${USUARIO_COLS}), lojas(nome)`).eq('loja_id', currentLoja.id);
-      if (data) membros = data.filter(r => r.usuarios).map(r => ({...r.usuarios, lojasNomes: [currentLoja.nome]}));
+      const { data } = await db.from('usuario_lojas').select(`usuarios(${USUARIO_COLS}), lojas(nome)`).eq('loja_id', currentLoja.id).eq('ativo', true);
+      if (data) membros = data.filter(r => r.usuarios && !r.usuarios.oculto).map(r => ({...r.usuarios, lojasNomes: [currentLoja.nome]}));
     } catch(e) {}
   }
   if (!membros.length) {
@@ -74,7 +74,7 @@ async function abrirModalMembro(membro) {
   let lojasDoMembro = [];
   if (membro && membro.id && DB_CONFIGURED) {
     try {
-      const { data } = await db.from('usuario_lojas').select('loja_id').eq('usuario_id', membro.id);
+      const { data } = await db.from('usuario_lojas').select('loja_id').eq('usuario_id', membro.id).eq('ativo', true);
       if (data) lojasDoMembro = data.map(r => r.loja_id);
     } catch(e) {}
   }
@@ -162,14 +162,16 @@ async function salvarMembro() {
         const { data: atualizados, error } = await db.from('usuarios').update(userData).eq('id', id).select('id');
         if (error) throw error;
         if (!atualizados?.length) throw new Error('sem permissão para alterar este membro.');
-        await db.from('usuario_lojas').delete().eq('usuario_id', id);
+        // v030: lojas desmarcadas têm o vínculo desativado (não apagado)
+        const desmarcadas = [...document.querySelectorAll('#m-lojas-checks .mlj-check:not(:checked)')].map(c => c.value);
+        if (desmarcadas.length) await db.from('usuario_lojas').update({ ativo: false }).eq('usuario_id', id).in('loja_id', desmarcadas);
       } else {
         const { data, error } = await db.from('usuarios').insert([{...userData, senha}]).select(USUARIO_COLS).single();
         if (error) throw error;
         userId = data.id;
       }
       for (const lojaId of lojasSel) {
-        await db.from('usuario_lojas').insert([{ usuario_id: userId, loja_id: lojaId }]);
+        await db.from('usuario_lojas').upsert({ usuario_id: userId, loja_id: lojaId, ativo: true }, { onConflict: 'usuario_id,loja_id' });
       }
       ok = true;
     } catch(e) { st.textContent = 'Erro: ' + e.message; st.className='status-bar err'; }
@@ -197,7 +199,7 @@ async function removerMembro(id, confirmado) {
   if (!confirmado) return;
   if (DB_CONFIGURED) {
     try {
-      await db.from('usuario_lojas').delete().eq('usuario_id', id).eq('loja_id', currentLoja.id);
+      await db.from('usuario_lojas').update({ ativo: false }).eq('usuario_id', id).eq('loja_id', currentLoja.id);   // v030: desativa, não apaga
     } catch(e) {}
   }
   carregarMembros();

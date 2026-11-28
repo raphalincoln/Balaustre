@@ -166,12 +166,12 @@ function toggleVersoes(num) {
 }
 
 async function apagarVersao(id) {
-  if (!confirm('Apagar esta versão? Esta ação não pode ser desfeita.')) return;
+  // v030: nada é apagado; a versão fica oculta (ver em "Mostrar Ocultos")
+  if (!confirm('Ocultar esta versão? Ela continua salva e aparece em "Mostrar Ocultos".')) return;
   if (DB_CONFIGURED && !id.startsWith('local_')) {
-    try { await db.from('balaustres').delete().eq('id', id); } catch(e) {}
+    try { await db.from('balaustres').update({ oculto: true }).eq('id', id); } catch(e) {}
   }
-  // Remove do local
-  const lista = lsGetAll(currentLoja.id).filter(b => b.id !== id);
+  const lista = lsGetAll(currentLoja.id).map(b => b.id === id ? { ...b, oculto: true } : b);
   lsSave(currentLoja.id, lista);
   carregarBalaustres();
 }

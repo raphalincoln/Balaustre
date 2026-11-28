@@ -1,0 +1,8 @@
+-- Versão 030 — nada é apagado (exclusão lógica / "shadow delete")
+-- Aplicado como migração "v030_sem_exclusao":
+--  * usuario_lojas.ativo  (vínculo desativado em vez de apagado)
+--  * usuarios.oculto      (usuário oculto não entra no sistema)
+--  * revoke delete de anon/authenticated em todas as tabelas; políticas de DELETE removidas
+--  * privado.minhas_lojas() considera só vínculos ativos
+--  * login() ignora usuários ocultos
+-- Obs.: sessões de login (privado.sessoes) continuam sendo encerradas no logout; são dados técnicos.

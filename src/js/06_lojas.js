@@ -6,7 +6,7 @@ async function carregarLojas() {
   tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;font-style:italic;color:var(--mid)">Carregando...</td></tr>';
   let lojas = [];
   if (DB_CONFIGURED) {
-    try { const { data } = await db.from('lojas').select('*, usuario_lojas(count)').eq('oculta', false).order('nome'); lojas = data || []; } catch(e) {}
+    try { const { data } = await db.from('lojas').select('*, usuario_lojas(count)').eq('oculta', false).eq('usuario_lojas.ativo', true).order('nome'); lojas = data || []; } catch(e) {}
   }
   if (!lojas.length) lojas = LOJAS_FIXAS;
   tbody.innerHTML = '';
@@ -16,7 +16,7 @@ async function carregarLojas() {
     tr.innerHTML = `<td>${logoHtml}</td><td><strong>${l.nome}</strong></td><td>${l.rito||'—'}</td><td>${l.oriente||'—'}</td><td>${l.usuario_lojas?.[0]?.count ?? '—'}</td>
       <td><div class="tbl-actions">
         <button class="btn-link" onclick="editarLoja('${l.id}')">Editar</button>
-        <button class="btn-link" style="color:var(--danger)" onclick="deletarLoja('${l.id}')">Remover</button>
+        <button class="btn-link" style="color:var(--danger)" onclick="deletarLoja('${l.id}')">Ocultar</button>
       </div></td>`;
     tbody.appendChild(tr);
   });
@@ -170,7 +170,7 @@ async function carregarMembrosDaLoja(lojaId) {
         todosMembros = users;
         users.forEach(u => { principaisMap[u.id] = u.loja_principal_id; });
       }
-      const { data: vinc } = await db.from('usuario_lojas').select('usuario_id').eq('loja_id', lojaId);
+      const { data: vinc } = await db.from('usuario_lojas').select('usuario_id').eq('loja_id', lojaId).eq('ativo', true);
       if (vinc) vinc.forEach(v => vinculados.add(v.usuario_id));
     } catch(e) {}
   }
@@ -260,10 +260,10 @@ async function salvarLoja() {
           const userId = chk.dataset.userId;
           if (chk.checked) {
             // Garante vínculo (insert ignorado se já existe)
-            await db.from('usuario_lojas').upsert({ usuario_id: userId, loja_id: lojaId }, { onConflict: 'usuario_id,loja_id' });
+            await db.from('usuario_lojas').upsert({ usuario_id: userId, loja_id: lojaId, ativo: true }, { onConflict: 'usuario_id,loja_id' });
           } else {
-            // Remove vínculo
-            await db.from('usuario_lojas').delete().eq('usuario_id', userId).eq('loja_id', lojaId);
+            // v030: desativa o vínculo (não apaga)
+            await db.from('usuario_lojas').update({ ativo: false }).eq('usuario_id', userId).eq('loja_id', lojaId);
           }
         }
 
@@ -300,7 +300,7 @@ async function atualizarSeletorLojas() {
         const { data } = await db.from('lojas').select('*').eq('oculta', false).order('nome');
         if (data) lojas = data;
       } else {
-        const { data } = await db.from('usuario_lojas').select('loja_id, lojas(*)').eq('usuario_id', currentUser.id);
+        const { data } = await db.from('usuario_lojas').select('loja_id, lojas(*)').eq('usuario_id', currentUser.id).eq('ativo', true);
         if (data) lojas = data.map(r => r.lojas).filter(l => l && !l.oculta);
       }
     } catch(e) {}
@@ -319,8 +319,9 @@ async function atualizarSeletorLojas() {
 }
 
 async function deletarLoja(id) {
-  if (!confirm('Remover esta loja? Todos os balaústres e membros vinculados serão afetados.')) return;
-  if (DB_CONFIGURED) { try { await db.from('lojas').delete().eq('id', id); } catch(e) {} }
+  // v030: nada é apagado; a loja fica oculta e tudo continua salvo
+  if (!confirm('Ocultar esta loja? Ela deixa de aparecer no sistema, mas os balaústres e membros continuam salvos.')) return;
+  if (DB_CONFIGURED) { try { await db.from('lojas').update({ oculta: true }).eq('id', id); } catch(e) {} }
   carregarLojas();
   atualizarSeletorLojas();
 }

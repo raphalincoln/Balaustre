@@ -66,7 +66,7 @@ async function carregarUserLojas(user, lojaIdInicial) {
         if (data) lojas = data;
       } else {
         // Demais perfis: apenas as lojas vinculadas
-        const { data } = await db.from('usuario_lojas').select('loja_id, lojas(*)').eq('usuario_id', user.id);
+        const { data } = await db.from('usuario_lojas').select('loja_id, lojas(*)').eq('usuario_id', user.id).eq('ativo', true);
         if (data) lojas = data.map(r => r.lojas).filter(l => l && !l.oculta);
       }
     } catch(e) {}
@@ -173,7 +173,7 @@ async function popularDatalistObreiros() {
   const nomes = new Set(OBREIROS_FIXOS);
   if (DB_CONFIGURED && currentLoja) {
     try {
-      const { data } = await db.from('usuario_lojas').select('usuarios(nome)').eq('loja_id', currentLoja.id);
+      const { data } = await db.from('usuario_lojas').select('usuarios(nome)').eq('loja_id', currentLoja.id).eq('ativo', true);
       if (data) data.forEach(r => r.usuarios?.nome && nomes.add(r.usuarios.nome));
     } catch(e) {}
   }

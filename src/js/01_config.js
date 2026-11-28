@@ -59,7 +59,7 @@ const LOJAS_FIXAS = [
 // v019: não há mais usuários fixos no código. Login só pelo banco.
 const USUARIOS_FIXOS = [];
 // Colunas de usuarios que a API pode ler (a senha não está entre elas)
-const USUARIO_COLS = 'id,nome,contato,perfil,criado_em,Status_Membro,Grau_Membro,Filosofico_Membro,loja_principal_id';
+const USUARIO_COLS = 'id,nome,contato,perfil,criado_em,Status_Membro,Grau_Membro,Filosofico_Membro,loja_principal_id,oculto';
 const LOJAS_MAP = Object.fromEntries(LOJAS_FIXAS.map(l => [l.id, l]));
 
 // ════════════════════════════════════════════════════════════════
