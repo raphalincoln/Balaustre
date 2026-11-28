@@ -95,7 +95,7 @@ function listaNomes(nomes) {
 const CAMPOS_OBRIGATORIOS = [
   // Abertura
   ['num_bal', 'Nº do Balaústre'], ['data_sessao', 'Data da sessão'], ['hora_abert', 'Hora de abertura'],
-  ['chanc', 'Chanceler'],
+  ['chanc', 'Chanceler'], ['vig1', '1º Vigilante'], ['vig2', '2º Vigilante'],
   // Encerramento
   ['hora_enc', 'Hora de encerramento'], ['sec', 'Secretário'], ['vm', 'Nome de quem preside'],
   ['orad', 'Orador'], ['data_aprov', 'Data prevista de aprovação']

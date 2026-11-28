@@ -243,7 +243,6 @@ body{background:var(--dark);color:var(--text);font-family:'Crimson Pro',Georgia,
           </div>
         </div>
         <div class="g3" style="margin-bottom:1rem">
-          <div class="field"><label>Mestre Adjunto</label><input type="text" list="ob-dl" id="madj" autocomplete="off"></div>
           <div class="field"><label>1º Vigilante</label><input type="text" list="ob-dl" id="vig1" autocomplete="off"></div>
           <div class="field"><label>2º Vigilante</label><input type="text" list="ob-dl" id="vig2" autocomplete="off"></div>
           <div class="field"><label>Orador</label><input type="text" list="ob-dl" id="orad" autocomplete="off"></div>
@@ -260,7 +259,7 @@ body{background:var(--dark);color:var(--text);font-family:'Crimson Pro',Georgia,
         <!-- v023: cargos fora do padrão da Mesa. Ficam ocultos só para preservar o valor de balaústres antigos. -->
         <div style="display:none">
           <input type="text" id="gte"><input type="text" id="pbandeira"><input type="text" id="pespada">
-          <input type="text" id="ajur"><input type="text" id="biblio">
+          <input type="text" id="ajur"><input type="text" id="biblio"><input type="text" id="madj">
         </div>
         <div id="expertos_wrap" style="display:none;margin-bottom:1rem;padding-top:.8rem;border-top:.5px solid var(--border2)">
           <div class="card-title" style="margin-bottom:.6rem">Irmãos Expertos — Sessão Iniciática</div>
@@ -2334,7 +2333,7 @@ function listaNomes(nomes) {
 const CAMPOS_OBRIGATORIOS = [
   // Abertura
   ['num_bal', 'Nº do Balaústre'], ['data_sessao', 'Data da sessão'], ['hora_abert', 'Hora de abertura'],
-  ['chanc', 'Chanceler'],
+  ['chanc', 'Chanceler'], ['vig1', '1º Vigilante'], ['vig2', '2º Vigilante'],
   // Encerramento
   ['hora_enc', 'Hora de encerramento'], ['sec', 'Secretário'], ['vm', 'Nome de quem preside'],
   ['orad', 'Orador'], ['data_aprov', 'Data prevista de aprovação']
