@@ -8,8 +8,8 @@ async function carregarMembros() {
   let membros = [];
   if (DB_CONFIGURED) {
     try {
-      const { data } = await db.from('usuario_lojas').select('usuarios(*), lojas(nome)').eq('loja_id', currentLoja.id);
-      if (data) membros = data.map(r => ({...r.usuarios, lojasNomes: [currentLoja.nome]}));
+      const { data } = await db.from('usuario_lojas').select(`usuarios(${USUARIO_COLS}), lojas(nome)`).eq('loja_id', currentLoja.id);
+      if (data) membros = data.filter(r => r.usuarios).map(r => ({...r.usuarios, lojasNomes: [currentLoja.nome]}));
     } catch(e) {}
   }
   if (!membros.length) {
@@ -108,7 +108,7 @@ async function editarMembro(id) {
   let membro = null;
   if (DB_CONFIGURED) {
     try {
-      const { data } = await db.from('usuarios').select('*').eq('id', id).single();
+      const { data } = await db.from('usuarios').select(USUARIO_COLS).eq('id', id).single();
       if (data) membro = data;
     } catch(e) {}
   }
@@ -148,10 +148,13 @@ async function salvarMembro() {
       };
       if (senha) userData.senha = senha;
       if (id) {
-        await db.from('usuarios').update(userData).eq('id', id);
+        const { data: atualizados, error } = await db.from('usuarios').update(userData).eq('id', id).select('id');
+        if (error) throw error;
+        if (!atualizados?.length) throw new Error('sem permissão para alterar este membro.');
         await db.from('usuario_lojas').delete().eq('usuario_id', id);
       } else {
-        const { data } = await db.from('usuarios').insert([{...userData, senha}]).select().single();
+        const { data, error } = await db.from('usuarios').insert([{...userData, senha}]).select(USUARIO_COLS).single();
+        if (error) throw error;
         userId = data.id;
       }
       for (const lojaId of lojasSel) {

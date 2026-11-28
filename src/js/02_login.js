@@ -30,20 +30,21 @@ async function doLogin() {
 
   let user = null;
 
-  if (DB_CONFIGURED) {
-    try {
-      const { data } = await db.from('usuarios').select('*')
-        .ilike('nome', nome).single();
-      if (data && data.senha === senha) user = data;
-    } catch(e) {}
+  // v019: a senha é conferida no banco (função login); ela nunca vem para o navegador.
+  err.textContent = 'Verificando...';
+  try {
+    const { data, error } = await criarCliente(null).rpc('login', { p_nome: nome, p_senha: senha });
+    if (error) throw error;
+    if (data && data.token) {
+      db = criarCliente(data.token);
+      user = data.usuario;
+    }
+  } catch (e) {
+    err.textContent = 'Falha de conexão com o banco. Tente novamente.';
+    console.error('login', e);
+    return;
   }
-
-  if (!user) {
-    const found = USUARIOS_FIXOS.find(u =>
-      u.nome.toLowerCase() === nome.toLowerCase() && u.senha === senha
-    );
-    if (found) user = found;
-  }
+  err.textContent = '';
 
   if (!user) {
     err.textContent = 'Usuário ou senha inválidos. Que a Luz te ilumine, Ir.·.';
@@ -154,6 +155,8 @@ function trocarLoja(lojaId) {
 }
 
 function doLogout() {
+  db.rpc('logout').then(() => {}, () => {});   // encerra a sessão no banco
+  db = criarCliente(null);
   currentUser = null; currentLoja = null; userLojas = [];
   document.getElementById('s-app').classList.remove('active');
   document.getElementById('s-login').classList.add('active');

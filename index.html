@@ -559,7 +559,14 @@ body{background:var(--dark);color:var(--text);font-family:'Crimson Pro',Georgia,
 // ════════════════════════════════════════════════════════════════
 const SUPABASE_URL = localStorage.getItem('sb_url') || 'https://nkjjxcvpdrslqdztjasx.supabase.co';
 const SUPABASE_KEY = localStorage.getItem('sb_key') || 'sb_publishable_ezBNn8uPlSG3-kjST2elCQ_u4mR-sYm';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// v019: cada requisição leva o token da sessão no cabeçalho "x-sessao".
+// O banco usa esse token para aplicar as regras de acesso por perfil e loja.
+let db = criarCliente(null);
+function criarCliente(token) {
+  const opcoes = { auth: { persistSession: false, autoRefreshToken: false } };
+  if (token) opcoes.global = { headers: { 'x-sessao': token } };
+  return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, opcoes);
+}
 const DB_CONFIGURED = !SUPABASE_URL.includes('SEU_PROJETO');
 
 // ════════════════════════════════════════════════════════════════
@@ -605,16 +612,10 @@ const LOJAS_FIXAS = [
   },
 ];
 
-const USUARIOS_FIXOS = [
-  { id: 'u0', nome: 'Maçom',                             senha: 'GADU',       lojas: ['loja-luz-suprema','loja-hiram-abiff'], perfil: PERFIL.ADM_GERAL },
-  { id: 'u1', nome: 'Raphael Lincoln Martins dos Reis',  senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.ADM_LOJA },
-  { id: 'u2', nome: 'Abraão Lincoln Martins dos Reis',   senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.ADM_LOJA },
-  { id: 'u3', nome: 'Thiago Oliveira Assis',             senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.COMUM },
-  { id: 'u4', nome: 'Luciano Silva de Souza',            senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.COMUM },
-  { id: 'u5', nome: 'Demetrius Arakan Belizario',        senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.COMUM },
-  { id: 'u6', nome: 'Gustavo Alves do Nascimento Neto',  senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.COMUM },
-  { id: 'u7', nome: 'Ivanildo Mores dos Santos',         senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.COMUM },
-];
+// v019: não há mais usuários fixos no código. Login só pelo banco.
+const USUARIOS_FIXOS = [];
+// Colunas de usuarios que a API pode ler (a senha não está entre elas)
+const USUARIO_COLS = 'id,nome,contato,perfil,criado_em,Status_Membro,Grau_Membro,grau,filosofico,status,Filosofico_Membro,loja_principal_id';
 const LOJAS_MAP = Object.fromEntries(LOJAS_FIXAS.map(l => [l.id, l]));
 
 // ════════════════════════════════════════════════════════════════
@@ -688,20 +689,21 @@ async function doLogin() {
 
   let user = null;
 
-  if (DB_CONFIGURED) {
-    try {
-      const { data } = await db.from('usuarios').select('*')
-        .ilike('nome', nome).single();
-      if (data && data.senha === senha) user = data;
-    } catch(e) {}
+  // v019: a senha é conferida no banco (função login); ela nunca vem para o navegador.
+  err.textContent = 'Verificando...';
+  try {
+    const { data, error } = await criarCliente(null).rpc('login', { p_nome: nome, p_senha: senha });
+    if (error) throw error;
+    if (data && data.token) {
+      db = criarCliente(data.token);
+      user = data.usuario;
+    }
+  } catch (e) {
+    err.textContent = 'Falha de conexão com o banco. Tente novamente.';
+    console.error('login', e);
+    return;
   }
-
-  if (!user) {
-    const found = USUARIOS_FIXOS.find(u =>
-      u.nome.toLowerCase() === nome.toLowerCase() && u.senha === senha
-    );
-    if (found) user = found;
-  }
+  err.textContent = '';
 
   if (!user) {
     err.textContent = 'Usuário ou senha inválidos. Que a Luz te ilumine, Ir.·.';
@@ -812,6 +814,8 @@ function trocarLoja(lojaId) {
 }
 
 function doLogout() {
+  db.rpc('logout').then(() => {}, () => {});   // encerra a sessão no banco
+  db = criarCliente(null);
   currentUser = null; currentLoja = null; userLojas = [];
   document.getElementById('s-app').classList.remove('active');
   document.getElementById('s-login').classList.add('active');
@@ -1275,8 +1279,8 @@ async function carregarMembros() {
   let membros = [];
   if (DB_CONFIGURED) {
     try {
-      const { data } = await db.from('usuario_lojas').select('usuarios(*), lojas(nome)').eq('loja_id', currentLoja.id);
-      if (data) membros = data.map(r => ({...r.usuarios, lojasNomes: [currentLoja.nome]}));
+      const { data } = await db.from('usuario_lojas').select(`usuarios(${USUARIO_COLS}), lojas(nome)`).eq('loja_id', currentLoja.id);
+      if (data) membros = data.filter(r => r.usuarios).map(r => ({...r.usuarios, lojasNomes: [currentLoja.nome]}));
     } catch(e) {}
   }
   if (!membros.length) {
@@ -1375,7 +1379,7 @@ async function editarMembro(id) {
   let membro = null;
   if (DB_CONFIGURED) {
     try {
-      const { data } = await db.from('usuarios').select('*').eq('id', id).single();
+      const { data } = await db.from('usuarios').select(USUARIO_COLS).eq('id', id).single();
       if (data) membro = data;
     } catch(e) {}
   }
@@ -1415,10 +1419,13 @@ async function salvarMembro() {
       };
       if (senha) userData.senha = senha;
       if (id) {
-        await db.from('usuarios').update(userData).eq('id', id);
+        const { data: atualizados, error } = await db.from('usuarios').update(userData).eq('id', id).select('id');
+        if (error) throw error;
+        if (!atualizados?.length) throw new Error('sem permissão para alterar este membro.');
         await db.from('usuario_lojas').delete().eq('usuario_id', id);
       } else {
-        const { data } = await db.from('usuarios').insert([{...userData, senha}]).select().single();
+        const { data, error } = await db.from('usuarios').insert([{...userData, senha}]).select(USUARIO_COLS).single();
+        if (error) throw error;
         userId = data.id;
       }
       for (const lojaId of lojasSel) {

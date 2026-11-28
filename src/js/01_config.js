@@ -3,7 +3,14 @@
 // ════════════════════════════════════════════════════════════════
 const SUPABASE_URL = localStorage.getItem('sb_url') || 'https://nkjjxcvpdrslqdztjasx.supabase.co';
 const SUPABASE_KEY = localStorage.getItem('sb_key') || 'sb_publishable_ezBNn8uPlSG3-kjST2elCQ_u4mR-sYm';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// v019: cada requisição leva o token da sessão no cabeçalho "x-sessao".
+// O banco usa esse token para aplicar as regras de acesso por perfil e loja.
+let db = criarCliente(null);
+function criarCliente(token) {
+  const opcoes = { auth: { persistSession: false, autoRefreshToken: false } };
+  if (token) opcoes.global = { headers: { 'x-sessao': token } };
+  return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, opcoes);
+}
 const DB_CONFIGURED = !SUPABASE_URL.includes('SEU_PROJETO');
 
 // ════════════════════════════════════════════════════════════════
@@ -49,16 +56,10 @@ const LOJAS_FIXAS = [
   },
 ];
 
-const USUARIOS_FIXOS = [
-  { id: 'u0', nome: 'Maçom',                             senha: 'GADU',       lojas: ['loja-luz-suprema','loja-hiram-abiff'], perfil: PERFIL.ADM_GERAL },
-  { id: 'u1', nome: 'Raphael Lincoln Martins dos Reis',  senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.ADM_LOJA },
-  { id: 'u2', nome: 'Abraão Lincoln Martins dos Reis',   senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.ADM_LOJA },
-  { id: 'u3', nome: 'Thiago Oliveira Assis',             senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.COMUM },
-  { id: 'u4', nome: 'Luciano Silva de Souza',            senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.COMUM },
-  { id: 'u5', nome: 'Demetrius Arakan Belizario',        senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.COMUM },
-  { id: 'u6', nome: 'Gustavo Alves do Nascimento Neto',  senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.COMUM },
-  { id: 'u7', nome: 'Ivanildo Mores dos Santos',         senha: 'luzsuprema', lojas: ['loja-luz-suprema'], perfil: PERFIL.COMUM },
-];
+// v019: não há mais usuários fixos no código. Login só pelo banco.
+const USUARIOS_FIXOS = [];
+// Colunas de usuarios que a API pode ler (a senha não está entre elas)
+const USUARIO_COLS = 'id,nome,contato,perfil,criado_em,Status_Membro,Grau_Membro,grau,filosofico,status,Filosofico_Membro,loja_principal_id';
 const LOJAS_MAP = Object.fromEntries(LOJAS_FIXAS.map(l => [l.id, l]));
 
 // ════════════════════════════════════════════════════════════════
