@@ -58,7 +58,7 @@ async function abrirModalMembro(membro) {
   let todasLojas = [];
   if (DB_CONFIGURED) {
     try {
-      const { data } = await db.from('lojas').select('*').order('nome');
+      const { data } = await db.from('lojas').select('*').eq('oculta', false).order('nome');
       if (data) todasLojas = data;
     } catch(e) {}
   }

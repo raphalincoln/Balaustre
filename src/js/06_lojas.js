@@ -6,7 +6,7 @@ async function carregarLojas() {
   tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;font-style:italic;color:var(--mid)">Carregando...</td></tr>';
   let lojas = [];
   if (DB_CONFIGURED) {
-    try { const { data } = await db.from('lojas').select('*').order('nome'); lojas = data || []; } catch(e) {}
+    try { const { data } = await db.from('lojas').select('*').eq('oculta', false).order('nome'); lojas = data || []; } catch(e) {}
   }
   if (!lojas.length) lojas = LOJAS_FIXAS;
   tbody.innerHTML = '';
@@ -272,11 +272,11 @@ async function atualizarSeletorLojas() {
   if (DB_CONFIGURED) {
     try {
       if (isAdmGeral) {
-        const { data } = await db.from('lojas').select('*').order('nome');
+        const { data } = await db.from('lojas').select('*').eq('oculta', false).order('nome');
         if (data) lojas = data;
       } else {
         const { data } = await db.from('usuario_lojas').select('loja_id, lojas(*)').eq('usuario_id', currentUser.id);
-        if (data) lojas = data.map(r => r.lojas).filter(Boolean);
+        if (data) lojas = data.map(r => r.lojas).filter(l => l && !l.oculta);
       }
     } catch(e) {}
   }

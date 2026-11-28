@@ -9,7 +9,7 @@ async function carregarLojasLogin() {
   });
   if (DB_CONFIGURED) {
     try {
-      const { data } = await db.from('lojas').select('id,nome').order('nome');
+      const { data } = await db.from('lojas').select('id,nome').eq('oculta', false).order('nome');
       if (data && data.length > 0) {
         sel.innerHTML = '<option value="">— Selecione a Loja —</option>';
         data.forEach(l => { const o = document.createElement('option'); o.value = l.id; o.textContent = l.nome; sel.appendChild(o); });
@@ -62,12 +62,12 @@ async function carregarUserLojas(user, lojaIdInicial) {
     try {
       if (isAdmGeral) {
         // Admin Geral vê todas as lojas
-        const { data } = await db.from('lojas').select('*').order('nome');
+        const { data } = await db.from('lojas').select('*').eq('oculta', false).order('nome');
         if (data) lojas = data;
       } else {
         // Demais perfis: apenas as lojas vinculadas
         const { data } = await db.from('usuario_lojas').select('loja_id, lojas(*)').eq('usuario_id', user.id);
-        if (data) lojas = data.map(r => r.lojas).filter(Boolean);
+        if (data) lojas = data.map(r => r.lojas).filter(l => l && !l.oculta);
       }
     } catch(e) {}
   }
