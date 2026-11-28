@@ -20,9 +20,9 @@ async function carregarMembros() {
   tbody.innerHTML = '';
   membros.forEach(m => {
     const perfil = m.perfil || (m.is_admin ? 'adm_loja' : 'comum');
-    const grau = m.Grau_Membro || m.grau || '—';
-    const filo = m.Filosofico_Membro || (m.filosofico ? 'Filosófico ' + String(m.filosofico).padStart(2,'0') : '—');
-    const status = m.Status_Membro || m.status || 'Ativo';
+    const grau = m.Grau_Membro || '—';
+    const filo = m.Filosofico_Membro || '—';
+    const status = m.Status_Membro || 'Ativo';
     const statusBadge = status === 'Ativo'
       ? '<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(39,174,96,.15);color:#1a7a44;border:.5px solid rgba(39,174,96,.3)">Ativo</span>'
       : '<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(120,120,120,.15);color:#666;border:.5px solid rgba(120,120,120,.3)">Adormecido</span>';
@@ -50,9 +50,9 @@ async function abrirModalMembro(membro) {
   document.getElementById('m-senha').value = '';
   document.getElementById('m-contato').value = membro?.contato || '';
   document.getElementById('m-perfil').value = membro?.perfil || 'comum';
-  document.getElementById('m-grau').value = membro?.Grau_Membro || membro?.grau || 'Neófito';
-  document.getElementById('m-filosofico').value = membro?.Filosofico_Membro || membro?.filosofico || '';
-  document.getElementById('m-status').value = membro?.Status_Membro || membro?.status || 'Ativo';
+  document.getElementById('m-grau').value = membro?.Grau_Membro || 'Neófito';
+  document.getElementById('m-filosofico').value = membro?.Filosofico_Membro || '';
+  document.getElementById('m-status').value = membro?.Status_Membro || 'Ativo';
 
   // Buscar TODAS as lojas cadastradas
   let todasLojas = [];
