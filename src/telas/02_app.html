@@ -1,0 +1,219 @@
+<!-- APP -->
+<div id="s-app" class="screen">
+  <div class="topbar">
+    <img class="topbar-logo" id="tb-logo" src="{{LOGO_GLMM}}" alt="">
+    <div class="topbar-title">A.·.R.·.L.·.S.·. <span id="tb-loja-nome">—</span></div>
+    <select class="loja-selector" id="loja-selector" onchange="trocarLoja(this.value)" style="display:none"></select>
+    <span class="topbar-badge" id="tb-badge"></span>
+    <span class="topbar-user" id="tb-user"></span>
+    <button class="topbar-logout" onclick="mostrarConfig()" style="margin-right:8px;color:rgba(184,151,42,.5)" title="Configurar banco">⚙</button><button class="topbar-logout" onclick="doLogout()">Sair</button>
+  </div>
+
+  <div class="nav-tabs" id="nav-tabs">
+    <button class="nav-tab active" data-tab="t-balaustres" onclick="showTab(this)">Balaústres</button>
+    <button class="nav-tab" data-tab="t-novo" onclick="showTab(this)">Novo Balaústre</button>
+    <button class="nav-tab" data-tab="t-membros" id="tab-membros" onclick="showTab(this)" style="display:none">Membros</button>
+    <button class="nav-tab" data-tab="t-lojas" id="tab-lojas" onclick="showTab(this)" style="display:none">Lojas</button>
+  </div>
+
+  <!-- TAB BALAÚSTRES -->
+  <div id="t-balaustres" class="tab-content active">
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Balaústres</div><div class="panel-sub" id="bal-loja-sub"></div></div>
+        <div id="btn-ocultos-wrap" style="display:none">
+          <button class="btn-secondary" onclick="toggleOcultos()"><span id="btn-ocultos-label">Mostrar Ocultos</span></button>
+        </div>
+      </div>
+      <div id="bal-loading" style="text-align:center;font-style:italic;color:var(--mid);padding:2rem">Carregando...</div>
+      <div id="bal-empty" style="display:none;text-align:center;font-style:italic;color:var(--mid);padding:2rem">Nenhum balaústre registrado ainda.</div>
+      <table class="tbl" id="bal-table" style="display:none">
+        <thead><tr><th style="width:60px"></th><th>Nº</th><th>Data / Hora</th><th>Tipo</th><th>Grau</th><th>Lavrado por</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="bal-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB NOVO BALAÚSTRE -->
+  <div id="t-novo" class="tab-content">
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Novo Balaústre</div><div class="panel-sub">Preencha os dados da sessão</div></div>
+      </div>
+
+      <div class="card"><div class="card-title">I — Identificação da Sessão</div>
+        <div class="nota">Os dados fixos da loja já estão preenchidos.</div>
+        <div class="g3">
+          <div class="field"><label>Nº do Balaústre</label><input type="number" id="num_bal" placeholder="216" min="1"></div>
+          <div class="field"><label>Data da sessão</label><input type="date" id="data_sessao"></div>
+          <div class="field"><label>Hora de abertura</label><input type="time" id="hora_abert"></div>
+          <div class="field"><label>Grau da sessão</label>
+            <select id="grau"><option value="">— Carregando... —</option></select>
+          </div>
+          <div class="field"><label>Tipo de sessão</label>
+            <select id="tipo"><option>Ordinária</option><option>Magna</option><option>Solene</option><option>Fúnebre</option><option>Iniciática</option></select>
+          </div>
+          <div class="field"><label>Hora de encerramento</label><input type="time" id="hora_enc"></div>
+        </div>
+      </div>
+
+      <div class="card"><div class="card-title">II — Mesa Diretora</div>
+        <div style="margin-bottom:1rem;padding-bottom:1rem;border-bottom:.5px solid var(--border2)">
+          <div class="g2">
+            <div class="field"><label>Título de quem preside</label>
+              <select id="vm_titulo">
+                <option value="V.'. M.'." >Venerável Mestre — V.·.M.·.</option>
+                <option value="I.'. M.'. I.'." >Instalado Mestre — I.·.M.·.I.·.</option>
+              </select>
+            </div>
+            <div class="field"><label>Nome de quem preside</label><input type="text" list="ob-dl" id="vm" autocomplete="off"></div>
+          </div>
+        </div>
+        <div class="g3" style="margin-bottom:1rem">
+          <div class="field"><label>1º Vigilante</label><input type="text" list="ob-dl" id="vig1" autocomplete="off"></div>
+          <div class="field"><label>2º Vigilante</label><input type="text" list="ob-dl" id="vig2" autocomplete="off"></div>
+          <div class="field"><label>Orador</label><input type="text" list="ob-dl" id="orad" autocomplete="off"></div>
+          <div class="field"><label>Secretário</label><input type="text" list="ob-dl" id="sec" autocomplete="off"></div>
+          <div class="field"><label>Tesoureiro</label><input type="text" list="ob-dl" id="tes" autocomplete="off"></div>
+          <div class="field"><label>Chanceler</label><input type="text" list="ob-dl" id="chanc" autocomplete="off"></div>
+          <div class="field"><label>Mestre de Cerimônias</label><input type="text" list="ob-dl" id="mcer" autocomplete="off"></div>
+          <div class="field"><label>1º Diácono</label><input type="text" list="ob-dl" id="diac1" autocomplete="off"></div>
+          <div class="field"><label>2º Diácono</label><input type="text" list="ob-dl" id="diac2" autocomplete="off"></div>
+          <div class="field"><label>Hospitaleiro</label><input type="text" list="ob-dl" id="hosp" autocomplete="off"></div>
+          <div class="field"><label>Guarda do Templo Externo</label><input type="text" list="ob-dl" id="gte" autocomplete="off"></div>
+          <div class="field"><label>Guarda do Templo Interno</label><input type="text" list="ob-dl" id="gti" autocomplete="off"></div>
+          <div class="field"><label>Porta-Bandeira</label><input type="text" list="ob-dl" id="pbandeira" autocomplete="off"></div>
+          <div class="field"><label>Porta-Espada</label><input type="text" list="ob-dl" id="pespada" autocomplete="off"></div>
+          <div class="field"><label>Assessor Jurídico</label><input type="text" list="ob-dl" id="ajur" autocomplete="off"></div>
+          <div class="field"><label>Bibliotecário</label><input type="text" list="ob-dl" id="biblio" autocomplete="off"></div>
+          <div class="field"><label>Mestre de Harmonia</label><input type="text" list="ob-dl" id="mharm" autocomplete="off"></div>
+        </div>
+        <div style="border-top:.5px solid var(--border2);padding-top:.8rem">
+          <div class="card-title" style="margin-bottom:.6rem">Participantes Adicionais</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:5px">
+            <span style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid)">Cargo</span>
+            <span style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid)">Nome</span><span></span>
+          </div>
+          <div id="extras_list"></div>
+          <button class="btn-add" onclick="addExtra()">+ Adicionar participante</button>
+        </div>
+      </div>
+
+      <datalist id="cargos-dl">
+        <option value="1º Vigilante"><option value="2º Vigilante"><option value="Orador">
+        <option value="Secretário"><option value="Tesoureiro"><option value="Chanceler">
+        <option value="Mestre de Cerimônias"><option value="1º Diácono"><option value="2º Diácono">
+        <option value="Hospitaleiro"><option value="Guarda do Templo Externo"><option value="Guarda do Templo Interno">
+        <option value="Porta-Bandeira"><option value="Porta-Espada"><option value="Assessor Jurídico">
+        <option value="Bibliotecário"><option value="Mestre de Harmonia">
+      </datalist>
+      <datalist id="ob-dl"></datalist>
+
+      <div class="card"><div class="card-title">III — Balaústre Anterior</div>
+        <div class="g2">
+          <div class="field"><label>Resultado da votação</label>
+            <select id="bal_ant" onchange="toggleBalAntObs()">
+              <option value="Aprovado por Unanimidade">Aprovado por Unanimidade</option>
+              <option value="Aprovado com ressalvas">Aprovado com ressalvas</option>
+              <option value="Reprovado">Reprovado</option>
+              <option value="Adiada a aprovação">Adiada a aprovação</option>
+              <option value="Leitura suprimida">Leitura suprimida</option>
+            </select>
+          </div>
+          <div class="field" id="bal_ant_obs_wrap" style="display:none">
+            <label>Observação / Motivo</label>
+            <textarea id="bal_ant_obs" placeholder="Descreva as ressalvas ou o motivo da reprovação..." style="min-height:70px"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card"><div class="card-title">IV — Bolsa de Propostas e Informações</div>
+        <div id="bolsa_list"></div>
+        <button class="btn-add" onclick="addBolsa()">+ Adicionar proposta</button>
+      </div>
+
+      <div class="card"><div class="card-title">V — Ordem do Dia</div>
+        <div id="ordem_list"></div>
+        <button class="btn-add" onclick="addOrdem()">+ Adicionar item</button>
+      </div>
+
+      <div class="card"><div class="card-title">VI — Expediente — Landmark (Decreto 003/2015)</div>
+        <div class="g3">
+          <div class="field"><label>Número do Landmark</label><input type="number" id="landmark_num" min="1"></div>
+          <div class="field"><label>Título de quem presidiu</label>
+            <select id="landmark_titulo">
+              <option value="V.'. M.'." >Venerável Mestre — V.·.M.·.</option>
+              <option value="I.'. M.'. I.'." >Instalado Mestre — I.·.M.·.I.·.</option>
+            </select>
+          </div>
+          <div class="field"><label>Nome de quem presidiu</label><input type="text" list="ob-dl" id="landmark_quem" autocomplete="off"></div>
+        </div>
+      </div>
+
+      <div class="card"><div class="card-title">VII — Tempo de Estudos</div>
+        <div class="field"><label>Descrição</label><textarea id="estudos" placeholder="Descreva o conteúdo estudado na sessão..."></textarea></div>
+      </div>
+
+      <div class="card"><div class="card-title">VIII — Tronco de Beneficência</div>
+        <div class="field" style="max-width:200px"><label>Valor arrecadado (R$)</label>
+          <input type="number" id="tronco" step="0.01" min="0" inputmode="decimal" onblur="formatarTronco(this)">
+        </div>
+      </div>
+
+      <div class="card"><div class="card-title">IX — A Palavra a Bem da Ordem</div>
+        <span class="col-tag tag-sul">Coluna do Sul</span>
+        <div id="sul_list"></div>
+        <button class="btn-add" onclick="addPalavra('sul')" style="margin-bottom:.8rem">+ Adicionar</button>
+        <div class="divider"><div class="divider-line"></div><div class="divider-glyph">✦</div><div class="divider-line"></div></div>
+        <span class="col-tag tag-nor">Coluna do Norte</span>
+        <div id="nor_list"></div>
+        <button class="btn-add" onclick="addPalavra('nor')" style="margin-bottom:.8rem">+ Adicionar</button>
+        <div class="divider"><div class="divider-line"></div><div class="divider-glyph">✦</div><div class="divider-line"></div></div>
+        <span class="col-tag tag-ori">Oriente</span>
+        <div id="ori_list"></div>
+        <button class="btn-add" onclick="addPalavra('ori')">+ Adicionar</button>
+      </div>
+
+      <div class="card"><div class="card-title">X — Data de Aprovação</div>
+        <div class="field" style="max-width:200px"><label>Data prevista</label><input type="date" id="data_aprov"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap">
+        <button class="btn-secondary" onclick="salvarRascunho()" id="btn-salvar">Salvar Rascunho</button>
+        <button class="btn-secondary" onclick="salvarBalaustre(false)" id="btn-salvar-sem">Salvar</button>
+        <button class="btn-primary" onclick="salvarBalaustre(true,'docx')" id="btn-gerar-docx">⬇ Word</button>
+        <button class="btn-primary" onclick="salvarBalaustre(true,'pdf')" id="btn-gerar-pdf" style="background:linear-gradient(135deg,#6b8cba,#4a6fa5)">⬇ PDF</button>
+      </div>
+      <div class="status-bar" id="form-status"></div>
+    </div>
+  </div>
+
+  <!-- TAB MEMBROS -->
+  <div id="t-membros" class="tab-content">
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Membros</div><div class="panel-sub" id="membros-sub"></div></div>
+        <button class="btn-primary" onclick="abrirModalMembro()">+ Novo Membro</button>
+      </div>
+      <table class="tbl" id="membros-table">
+        <thead><tr><th>Nome</th><th>Grau</th><th>Filosófico</th><th>Status</th><th>Lojas</th><th>Perfil</th><th>Contato</th><th>Ações</th></tr></thead>
+        <tbody id="membros-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB LOJAS (Admin Geral) -->
+  <div id="t-lojas" class="tab-content">
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Lojas</div><div class="panel-sub">Gestão de Lojas — Admin Geral</div></div>
+        <button class="btn-primary" onclick="abrirModalLoja()">+ Nova Loja</button>
+      </div>
+      <table class="tbl" id="lojas-table">
+        <thead><tr><th>Logo</th><th>Nome</th><th>Rito</th><th>Oriente</th><th>Membros</th><th>Ações</th></tr></thead>
+        <tbody id="lojas-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

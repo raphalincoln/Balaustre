@@ -1,0 +1,31 @@
+<!-- CONFIGURACAO SUPABASE -->
+<div id="s-config" style="display:none;position:fixed;inset:0;z-index:9999;background:#0e0c08;align-items:center;justify-content:center;padding:1rem;overflow-y:auto">
+  <div style="max-width:460px;width:100%">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:.2em;color:rgba(184,151,42,.7);text-transform:uppercase;margin-bottom:.4rem">Configuracao inicial</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#f5edcc">Banco de Dados</div>
+    </div>
+    <div style="background:#faf6ec;border:.5px solid rgba(184,151,42,.3);border-radius:2px;padding:1.4rem">
+      <div style="margin-bottom:.9rem">
+        <label style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6b5a3a;display:block;margin-bottom:4px">Project URL</label>
+        <input type="text" id="cfg-url" placeholder="https://xxxxxxxxxxx.supabase.co" style="width:100%;font-family:'Crimson Pro',serif;font-size:13px;padding:8px 10px;border:.5px solid rgba(90,74,42,.2);border-radius:1px;outline:none;background:white">
+      </div>
+      <div style="margin-bottom:1.2rem">
+        <label style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6b5a3a;display:block;margin-bottom:4px">Publishable Key (anon)</label>
+        <textarea id="cfg-key" placeholder="sb_publishable_..." style="width:100%;font-family:'Crimson Pro',serif;font-size:12px;padding:8px 10px;border:.5px solid rgba(90,74,42,.2);border-radius:1px;outline:none;resize:vertical;min-height:72px;background:white"></textarea>
+      </div>
+      <button onclick="salvarConfig()" style="width:100%;padding:11px;font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(135deg,#d4b84a,#b8972a);color:#0e0c08;border:none;border-radius:1px;cursor:pointer">Conectar e Salvar</button>
+      <div id="cfg-err" style="font-size:12px;color:#e07070;text-align:center;margin-top:8px;min-height:18px;font-style:italic"></div>
+    </div>
+    <div style="text-align:center;margin-top:.8rem">
+      <button onclick="usarSemBanco()" style="font-family:'Crimson Pro',serif;font-size:13px;color:rgba(184,151,42,.45);background:none;border:none;cursor:pointer;text-decoration:underline">Usar sem banco (dados locais)</button>
+    </div>
+    <div style="margin-top:1.2rem;padding:.9rem;background:rgba(184,151,42,.06);border:.5px solid rgba(184,151,42,.15);border-radius:1px;font-size:11px;color:#8a7548;line-height:1.8">
+      <strong style="font-family:'Cormorant Garamond',serif;font-size:12px;color:#b8972a">Como obter as credenciais:</strong><br>
+      1. Acesse <strong>supabase.com</strong> e crie um projeto<br>
+      2. Execute o <strong>supabase_setup.sql</strong> no SQL Editor<br>
+      3. <strong>Settings &gt; General</strong> para a Project URL<br>
+      4. <strong>Settings &gt; API Keys</strong> para a Publishable key
+    </div>
+  </div>
+</div>

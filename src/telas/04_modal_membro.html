@@ -1,0 +1,81 @@
+<!-- MODAL MEMBRO -->
+<div class="modal-overlay" id="modal-membro">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-membro-title">Cadastrar Membro</div>
+      <button class="modal-close" onclick="closeModal('modal-membro')">×</button>
+    </div>
+    <div class="g2" style="margin-bottom:.9rem">
+      <div class="field"><label>Nome completo</label><input type="text" id="m-nome"></div>
+      <div class="field"><label>Senha</label><input type="password" id="m-senha"></div>
+      <div class="field"><label>Contato (email ou telefone)</label><input type="text" id="m-contato"></div>
+      <div class="field"><label>Perfil</label>
+        <select id="m-perfil">
+          <option value="comum">Comum</option>
+          <option value="adm_loja">Admin de Loja</option>
+          <option value="adm_geral" id="opt-adm-geral" style="display:none">Admin Geral</option>
+        </select>
+      </div>
+      <div class="field"><label>Grau</label>
+        <select id="m-grau">
+          <option value="Neófito">Neófito</option>
+          <option value="Aprendiz">Aprendiz</option>
+          <option value="Companheiro">Companheiro</option>
+          <option value="Mestre">Mestre</option>
+        </select>
+      </div>
+      <div class="field"><label>Filosófico</label>
+        <select id="m-filosofico">
+          <option value="">— Nenhum —</option>
+          <option value="Filosófico 04">Filosófico 04</option>
+          <option value="Filosófico 05">Filosófico 05</option>
+          <option value="Filosófico 06">Filosófico 06</option>
+          <option value="Filosófico 07">Filosófico 07</option>
+          <option value="Filosófico 08">Filosófico 08</option>
+          <option value="Filosófico 09">Filosófico 09</option>
+          <option value="Filosófico 10">Filosófico 10</option>
+          <option value="Filosófico 11">Filosófico 11</option>
+          <option value="Filosófico 12">Filosófico 12</option>
+          <option value="Filosófico 13">Filosófico 13</option>
+          <option value="Filosófico 14">Filosófico 14</option>
+          <option value="Filosófico 15">Filosófico 15</option>
+          <option value="Filosófico 16">Filosófico 16</option>
+          <option value="Filosófico 17">Filosófico 17</option>
+          <option value="Filosófico 18">Filosófico 18</option>
+          <option value="Filosófico 19">Filosófico 19</option>
+          <option value="Filosófico 20">Filosófico 20</option>
+          <option value="Filosófico 21">Filosófico 21</option>
+          <option value="Filosófico 22">Filosófico 22</option>
+          <option value="Filosófico 23">Filosófico 23</option>
+          <option value="Filosófico 24">Filosófico 24</option>
+          <option value="Filosófico 25">Filosófico 25</option>
+          <option value="Filosófico 26">Filosófico 26</option>
+          <option value="Filosófico 27">Filosófico 27</option>
+          <option value="Filosófico 28">Filosófico 28</option>
+          <option value="Filosófico 29">Filosófico 29</option>
+          <option value="Filosófico 30">Filosófico 30</option>
+          <option value="Filosófico 31">Filosófico 31</option>
+          <option value="Filosófico 32">Filosófico 32</option>
+          <option value="Filosófico 33">Filosófico 33</option>
+        </select>
+      </div>
+      <div class="field"><label>Status</label>
+        <select id="m-status">
+          <option value="Ativo">Ativo</option>
+          <option value="Adormecido">Adormecido</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:.9rem"><label>Vincular à(s) Loja(s)</label>
+      <div style="font-size:11px;color:var(--mid);margin-bottom:6px;font-style:italic">Marque a caixa para vincular; o círculo indica a loja principal (a que abre por padrão).</div>
+      <div id="m-lojas-checks" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
+    </div>
+    <input type="hidden" id="m-id">
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn-secondary" onclick="closeModal('modal-membro')">Cancelar</button>
+      <button class="btn-primary" onclick="salvarMembro()">Salvar</button>
+    </div>
+    <div class="status-bar" id="membro-status"></div>
+  </div>
+</div>
+

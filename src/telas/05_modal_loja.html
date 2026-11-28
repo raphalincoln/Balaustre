@@ -1,0 +1,70 @@
+<!-- MODAL LOJA -->
+<div class="modal-overlay" id="modal-loja">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-loja-title">Cadastrar Loja</div>
+      <button class="modal-close" onclick="closeModal('modal-loja')">×</button>
+    </div>
+    <div class="g2" style="margin-bottom:.9rem">
+      <div class="field"><label>Nome da Loja</label><input type="text" id="lj-nome" placeholder="Luz Suprema Nº 10"></div>
+      <div class="field"><label>Número</label><input type="text" id="lj-numero" placeholder="ex: 10"></div>
+      <div class="field"><label>Rito</label><input type="text" id="lj-rito" value="REAA"></div>
+      <div class="field"><label>Padroeiro</label><input type="text" id="lj-padroeiro" value="São João"></div>
+      <div class="field"><label>Data de Fundação (Calendário Vulgar)</label><input type="text" id="lj-fundacao-cv" placeholder="ex: 11-09-2017"></div>
+      <div class="field"><label>Data de Fundação (V.·.L.·. — ano + 4000)</label><input type="text" id="lj-fundacao-vl" placeholder="ex: 11-09-6017"></div>
+      <div class="field" style="grid-column:span 2"><label>Grau Padrão da Loja</label>
+        <select id="lj-grau-padrao"><option value="">— Carregando... —</option></select>
+      </div>
+    </div>
+    <div style="margin-bottom:.9rem;padding:.8rem;background:rgba(184,151,42,.05);border:.5px solid var(--border2);border-radius:1px">
+      <div class="card-title" style="margin-bottom:.7rem">Localização</div>
+      <div class="g2">
+        <div class="field"><label>Oriente (cidade)</label><input type="text" id="lj-oriente" placeholder="São Paulo"></div>
+        <div class="field"><label>Estado</label><input type="text" id="lj-estado" placeholder="São Paulo"></div>
+        <div class="field"><label>Logradouro</label><input type="text" id="lj-rua" placeholder="Rua Trapicheiro"></div>
+        <div class="field"><label>Número</label><input type="text" id="lj-rua-num" placeholder="344"></div>
+        <div class="field"><label>Bairro</label><input type="text" id="lj-bairro" placeholder="Vila Carrão"></div>
+        <div class="field"><label>Altitude (metros acima do nível do mar)</label><input type="text" id="lj-altitude" placeholder="760"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:.9rem;padding:.8rem;background:rgba(184,151,42,.05);border:.5px solid var(--border2);border-radius:1px">
+      <div class="card-title" style="margin-bottom:.7rem">Coordenadas Geográficas</div>
+      <div class="g2">
+        <div class="field"><label>Latitude Sul (graus, min, seg)</label><input type="text" id="lj-lat" placeholder="ex: 23°32'51''"></div>
+        <div class="field"><label>Longitude Oeste (graus, min, seg)</label><input type="text" id="lj-lon" placeholder="ex: 46°38'10''"></div>
+        <div class="field"><label>Latitude — texto por extenso</label><input type="text" id="lj-lat-ext" placeholder="vinte e três graus, trinta e dois minutos e cinquenta e um segundos"></div>
+        <div class="field"><label>Longitude — texto por extenso</label><input type="text" id="lj-lon-ext" placeholder="quarenta e seis graus, trinta e oito minutos e dez segundos"></div>
+        <div class="field"><label>Altitude — texto por extenso</label><input type="text" id="lj-alt-ext" placeholder="setecentos e sessenta"></div>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:.9rem">
+      <label>Logo da Loja</label>
+      <div class="logo-upload-area" onclick="document.getElementById('lj-logo-input').click()">
+        <img id="lj-logo-preview" class="logo-preview" src="{{LOGO_GLMM}}" alt="Logo" style="display:block">
+        <div style="font-size:12px;color:var(--mid);margin-top:4px">Clique para selecionar uma imagem (PNG ou JPG)</div>
+      </div>
+      <input type="file" id="lj-logo-input" accept="image/*" style="display:none" onchange="previewLogo(this)">
+      <input type="hidden" id="lj-logo-b64">
+    </div>
+
+    <!-- Seção de Membros da Loja (só aparece na edição) -->
+    <div id="lj-membros-wrap" style="display:none;margin-bottom:.9rem;padding:.8rem;background:rgba(184,151,42,.05);border:.5px solid var(--border2);border-radius:1px">
+      <div class="card-title" style="margin-bottom:.7rem;display:flex;justify-content:space-between;align-items:center">
+        <span>Membros Vinculados</span>
+        <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:11px" onclick="abrirModalMembroFromLoja()">+ Novo Membro</button>
+      </div>
+      <div style="font-size:11px;color:var(--mid);margin-bottom:8px;font-style:italic">
+        Marque para vincular. O círculo indica que esta loja é a principal do membro.
+      </div>
+      <div id="lj-membros-list" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:4px"></div>
+    </div>
+
+    <input type="hidden" id="lj-id">
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn-secondary" onclick="closeModal('modal-loja')">Cancelar</button>
+      <button class="btn-primary" onclick="salvarLoja()">Salvar</button>
+    </div>
+    <div class="status-bar" id="loja-status"></div>
+  </div>
+</div>
+

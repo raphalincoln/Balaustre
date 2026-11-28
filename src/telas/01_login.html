@@ -1,0 +1,23 @@
+<!-- LOGIN -->
+<div id="s-login" class="screen active">
+  <div class="login-box">
+    <img class="login-logo" src="{{LOGO_GLMM}}" alt="GLMM">
+    <div class="login-potencia">Grande Loja Maçônica Mundial — GLMM</div>
+    <div class="login-title">Sistema de Balaústre</div>
+    <div class="login-divider"></div>
+    <div class="lf">
+      <label>Nome do Obreiro</label>
+      <input type="text" id="l-user" placeholder="Nome completo" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="lf">
+      <label>Senha</label>
+      <input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Entrar no Templo</button>
+    <div class="login-err" id="l-err"></div>
+    <button onclick="mostrarConfig()" style="margin-top:.8rem;background:none;border:.5px solid rgba(184,151,42,.3);border-radius:1px;padding:7px 20px;font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.1em;color:rgba(184,151,42,.6);cursor:pointer;width:100%">⚙ Configurar Banco de Dados</button>
+    <div class="login-hint">Acesso restrito aos Obreiros credenciados<br>
+      <span style="font-size:10px">GLMM · Rito Escocês Antigo e Aceito</span></div>
+  </div>
+</div>
+
