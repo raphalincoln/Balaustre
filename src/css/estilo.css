@@ -131,3 +131,7 @@ body{background:var(--dark);color:var(--text);font-family:'Crimson Pro',Georgia,
 .logo-preview{width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin:0 auto .5rem;display:block}
 
 @media(max-width:600px){.g2,.g3{grid-template-columns:1fr}.panel{padding:1rem}}
+
+/* v024: campos obrigatórios para a redação do balaústre */
+.obrig{color:#c0392b;font-weight:600}
+.campo-faltando{border-color:#c0392b !important;box-shadow:0 0 0 1px #c0392b}

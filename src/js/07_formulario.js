@@ -34,11 +34,11 @@ function troncoFormatado() {
 
 function fraseBalAnt() {
   const val = v('bal_ant');
-  const obs = v('bal_ant_obs');
-  if (val === 'Leitura suprimida') {
-    return 'A leitura do balaústre da reunião anterior foi suprimida.';
-  }
-  return 'O balaústre da reunião anterior foi ' + val + (obs ? ', tendo sido registrado o seguinte: ' + obs : '') + '.';
+  const obs = sym(v('bal_ant_obs'));
+  if (val === 'Leitura suprimida') return 'A leitura do balaústre da reunião anterior foi suprimida.';
+  if (val === 'Adiada a aprovação') return 'A aprovação do balaústre da reunião anterior foi adiada' + (obs ? ', pelo seguinte motivo: ' + ponto(obs) : '.');
+  return 'O balaústre da reunião anterior foi ' + val.toLowerCase()
+    + (obs ? ', tendo sido registrado o seguinte: ' + ponto(obs) : '.');
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -54,7 +54,7 @@ async function previewBalaustre(id) {
   const savedEditing = editingBalaustreId;
   carregarFormulario(data);
 
-  const loja = currentLoja || LOJAS_FIXAS[0];
+  const loja = currentLoja || {};
   const num = data.num_balaustre;
   const conteudo = buildTextoPDF();
   const nomeArq = loja.nome + ' - Balaústre ' + String(num).padStart(3,'0');
@@ -66,7 +66,6 @@ async function previewBalaustre(id) {
     ? '<div style="text-align:center;margin:12px 0;padding:6px 20px;display:inline-block;background:#d4edda;border:1px solid #28a745;border-radius:4px;color:#155724;font-weight:bold">✓ APROVADO</div>'
     : '<div style="text-align:center;margin:12px 0;padding:6px 20px;display:inline-block;background:#fff3cd;border:1px solid #ffc107;border-radius:4px;color:#856404">⏳ Pendente de Aprovação</div>';
 
-  const assinaturaLabel = v('vm_titulo') && v('vm_titulo').includes('V.') ? "Ven.'.M.'." : "M.'.I.'.";
   const geradoEm = new Date().toLocaleString('pt-BR');
 
   const css = [
@@ -89,11 +88,7 @@ async function previewBalaustre(id) {
     + '</head><body>'
     + '<div class="no-print status-wrap">' + statusBadge + '</div>'
     + conteudo
-    + '<div class="assinatura">'
-    +   '<div>Orad.\'.</div>'
-    +   '<div>' + assinaturaLabel + '</div>'
-    +   '<div>Secr.\'.</div>'
-    + '</div>'
+    + assinaturasHtml()
     + '<div class="page-num">Gerado em ' + geradoEm + '</div>'
     + '<div class="no-print" style="text-align:center;margin-top:20px">'
     +   '<button onclick="window.print()" style="padding:10px 30px;font-size:14px;cursor:pointer;background:#b8972a;color:#fff;border:none;border-radius:3px">Imprimir / Salvar PDF</button>'
@@ -114,8 +109,13 @@ function v(id) { return (document.getElementById(id)||{}).value||''; }
 function sv(id, val) { const el=document.getElementById(id); if(el && val!=null) el.value=val; }
 function setFormStatus(msg, type) { const el=document.getElementById('form-status'); if(el){el.textContent=msg;el.className='status-bar '+(type||'');} }
 
+// v024: identificador único por linha. Antes era Date.now(): ao carregar um balaústre salvo,
+// várias linhas nasciam no mesmo milissegundo com o mesmo id e o sistema lia sempre a mesma.
+let _ultimoId = 0;
+function novoId() { _ultimoId = Math.max(_ultimoId + 1, Date.now()); return _ultimoId; }
+
 function addBolsa() {
-  const id=Date.now(); bolsas.push(id);
+  const id=novoId(); bolsas.push(id);
   const d=document.createElement('div'); d.className='dyn-row'; d.id='bs_'+id;
   d.innerHTML=`<input type="text" list="ob-dl" placeholder="Nome do Ir.·." id="bs_ir_${id}" style="max-width:200px" autocomplete="off">
     <textarea placeholder="Tema / Assunto" id="bs_tema_${id}" style="min-height:54px;flex:1;font-family:'Crimson Pro',serif;font-size:13px;resize:vertical"></textarea>
@@ -123,14 +123,14 @@ function addBolsa() {
   document.getElementById('bolsa_list').appendChild(d);
 }
 function addOrdem() {
-  const id=Date.now(); ordens.push(id);
+  const id=novoId(); ordens.push(id);
   const d=document.createElement('div'); d.className='dyn-row'; d.id='od_'+id;
   d.innerHTML=`<textarea placeholder="Descrição do item" id="od_txt_${id}" style="min-height:54px;flex:1;font-family:'Crimson Pro',serif;font-size:13px;resize:vertical"></textarea>
     <button class="btn-rm" onclick="rm('od_',${id},ordens)">×</button>`;
   document.getElementById('ordem_list').appendChild(d);
 }
 function addExtra() {
-  const id=Date.now(); extras.push(id);
+  const id=novoId(); extras.push(id);
   const d=document.createElement('div'); d.className='dyn-row'; d.id='ex_'+id;
   d.innerHTML=`<input type="text" list="cargos-dl" placeholder="Cargo" id="ex_cargo_${id}" autocomplete="off" style="max-width:180px">
     <input type="text" list="ob-dl" placeholder="Nome do Ir.·." id="ex_nome_${id}" autocomplete="off">
@@ -138,7 +138,7 @@ function addExtra() {
   document.getElementById('extras_list').appendChild(d);
 }
 function addPalavra(col) {
-  const id=Date.now(); palavras[col].push(id);
+  const id=novoId(); palavras[col].push(id);
   const d=document.createElement('div'); d.className='dyn-row'; d.id='pw_'+id;
   d.innerHTML=`<input type="text" list="ob-dl" placeholder="Nome do Ir.·." id="pw_ir_${id}" style="max-width:200px" autocomplete="off">
     <textarea placeholder="O que disse / comunicou" id="pw_txt_${id}" style="min-height:54px;flex:1;font-family:'Crimson Pro',serif;font-size:13px;resize:vertical"></textarea>
