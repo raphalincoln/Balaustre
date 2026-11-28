@@ -6,14 +6,14 @@ async function carregarLojas() {
   tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;font-style:italic;color:var(--mid)">Carregando...</td></tr>';
   let lojas = [];
   if (DB_CONFIGURED) {
-    try { const { data } = await db.from('lojas').select('*').eq('oculta', false).order('nome'); lojas = data || []; } catch(e) {}
+    try { const { data } = await db.from('lojas').select('*, usuario_lojas(count)').eq('oculta', false).order('nome'); lojas = data || []; } catch(e) {}
   }
   if (!lojas.length) lojas = LOJAS_FIXAS;
   tbody.innerHTML = '';
   lojas.forEach(l => {
     const tr = document.createElement('tr');
     const logoHtml = l.logo_b64 ? `<img src="data:image/jpeg;base64,${l.logo_b64}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--border)">` : '<div style="width:36px;height:36px;border-radius:50%;background:var(--border2);display:flex;align-items:center;justify-content:center;font-size:16px">⬡</div>';
-    tr.innerHTML = `<td>${logoHtml}</td><td><strong>${l.nome}</strong></td><td>${l.rito||'—'}</td><td>${l.oriente||'—'}</td><td>—</td>
+    tr.innerHTML = `<td>${logoHtml}</td><td><strong>${l.nome}</strong></td><td>${l.rito||'—'}</td><td>${l.oriente||'—'}</td><td>${l.usuario_lojas?.[0]?.count ?? '—'}</td>
       <td><div class="tbl-actions">
         <button class="btn-link" onclick="editarLoja('${l.id}')">Editar</button>
         <button class="btn-link" style="color:var(--danger)" onclick="deletarLoja('${l.id}')">Remover</button>
