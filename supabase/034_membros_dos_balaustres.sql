@@ -1,0 +1,11 @@
+-- Membros criados a partir dos nomes citados nos balaústres (aprovado pelo usuário).
+-- Nada apagado. Nomes anteriores registrados em privado.usuarios_alteracoes.
+-- * 24 novos na Luz Suprema (Aprendiz, Ativo, Comum, senha aleatória):
+--   Cleber Nunes Cruz, Guilherme Marinho, Ricardo Genaro, Alexandre Martins, Marcos Onofre, Stanislaw Correa,
+--   Adiel Torres de Moraes Junior, Caio Fernando Ribeiro dos Santos, Reginaldo Novo, Reginaldo Freire,
+--   Fernando Domingos, Uelson Menezes, Robson Rodrigues, Francisco França, Alex José de Oliveira, Diego,
+--   Edilberto, Sidney, Fabio Evangelista, Fabio Souza, Thiago Arcanjo, Thiago Martins, Thiago Tesky, Thiago Ramos
+-- * Nomes completados: Aguinaldo → Aguinaldo Zeferino Ferreira; Francisco → Francisco Benedicto Lopes Junior;
+--   Hélcio Ferreira → Hélcio Ferreira Filho; Luig → Luiggi Lemos Marques Cruz (+ vínculo Luz Suprema)
+-- * Avila = José Aparecido de Ávila: "Avila" oculto e vínculo desativado; José Aparecido vinculado à ADONAI.
+-- * Não criados: Rafael Correia, "Fabio", "Alex", "Alex Oliveira" (sem confirmação).
