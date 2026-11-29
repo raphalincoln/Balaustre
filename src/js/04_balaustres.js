@@ -8,6 +8,9 @@ function toggleOcultos() {
   carregarBalaustres();
 }
 
+// v033: grau na lista no formato ∴ ("Apr.\'." → "Apr∴")
+function grauCurto(g) { return g ? (compacto(g).split(/[\s∴]/)[0] + '∴') : '—'; }
+
 function isAdm() {
   const p = currentUser?.perfil || (currentUser?.is_admin ? 'adm_loja' : 'comum');
   return p === PERFIL.ADM_GERAL || p === PERFIL.ADM_LOJA;
@@ -32,24 +35,46 @@ async function aprovarBalaustre(id, aprovado) {
   carregarBalaustres();
 }
 
-async function carregarBalaustres() {
+// v033: busca e filtro da lista de balaústres
+let _listaBal = [];
+function passaFiltroBal(b) {
+  const busca = (document.getElementById('bal-busca')?.value || '').trim().toLowerCase();
+  const st = document.getElementById('bal-filtro')?.value || '';
+  if (st === 'pendente' && (b.aprovado || b.rascunho)) return false;
+  if (st === 'aprovado' && !b.aprovado) return false;
+  if (st === 'rascunho' && !b.rascunho) return false;
+  if (!busca) return true;
+  if (String(b.num_balaustre) === busca.replace(/\D/g, '')) return true;
+  return [b.gerado_por, b.tipo_sessao, b.data_sessao, JSON.stringify(b.dados || {})].join(' ').toLowerCase().includes(busca);
+}
+function filtrarBalaustres() { carregarBalaustres(true); }
+
+async function carregarBalaustres(usarCache) {
   if (!currentLoja) return;
   document.getElementById('bal-loading').style.display = 'block';
   document.getElementById('bal-table').style.display = 'none';
   document.getElementById('bal-empty').style.display = 'none';
 
   let lista = [];
-  if (DB_CONFIGURED) {
+  if (usarCache === true) {
+    lista = _listaBal;
+  } else if (DB_CONFIGURED) {
     try {
       const { data } = await db.from('balaustres').select('*').eq('loja_id', currentLoja.id);
       lista = data || [];
     } catch(e) { lista = lsGetAll(currentLoja.id); }
   } else { lista = lsGetAll(currentLoja.id); }
+  _listaBal = lista;
 
-  const filtrada = lista.filter(b => mostrarOcultos2 ? b.oculto : !b.oculto);
+  const filtrada = lista.filter(b => mostrarOcultos2 ? b.oculto : !b.oculto).filter(passaFiltroBal);
   document.getElementById('bal-loading').style.display = 'none';
 
-  if (!filtrada.length) { document.getElementById('bal-empty').style.display = 'block'; return; }
+  if (!filtrada.length) {
+    const temFiltro = (document.getElementById('bal-busca')?.value || '') || (document.getElementById('bal-filtro')?.value || '');
+    const vazio = document.getElementById('bal-empty');
+    vazio.textContent = temFiltro ? 'Nenhum balaústre encontrado com esse filtro.' : 'Nenhum balaústre registrado ainda.';
+    vazio.style.display = 'block'; return;
+  }
 
   // Agrupar por num_balaustre
   const grupos = {};
@@ -103,16 +128,14 @@ async function carregarBalaustres() {
       ? `<button class="btn-link" style="color:var(--gold);font-weight:600;padding:0 6px" onclick="toggleVersoes(${num})" id="btn-exp-${num}">▸ ${numVersoes} versões</button>`
       : `<span style="color:var(--mid);font-size:11px;font-style:italic">1 versão</span>`;
 
-    tr.innerHTML = `<td>${btnExpandir}</td>
-      <td><strong>Nº ${num}</strong>${principal.oculto?' <span style="font-size:10px;color:var(--mid)">(oculto)</span>':''}${rascunhoBadge}</td>
-      <td style="font-size:12px">${dtStr}<br><span style="font-size:11px;color:var(--mid)">Sessão: ${dtSessao}</span></td>
+    tr.innerHTML = `<td><strong>Nº ${num}</strong>${principal.oculto?' <span style="font-size:10px;color:var(--mid)">(oculto)</span>':''}${rascunhoBadge}${numVersoes > 1 ? '<br>' + btnExpandir : ''}</td>
+      <td><strong>${dtSessao}</strong><br><span style="font-size:11px;color:var(--mid)">Salvo em ${dtStr}</span></td>
       <td>${principal.tipo_sessao||'—'}</td>
-      <td>${principal.grau_sessao?.split(' ')[0]||'—'}</td>
+      <td>${grauCurto(principal.grau_sessao)}</td>
       <td>${principal.gerado_por||'—'}</td>
       <td>${statusBadge}</td>
       <td><div class="tbl-actions">
         <button class="btn-link" onclick="previewBalaustre('${principal.id}')">Visualizar</button>
-        <button class="btn-link" onclick="verBalaustre('${principal.id}')">Ver</button>
         <button class="btn-link" onclick="carregarParaEdicao('${principal.id}')">Editar</button>
         ${btnApr}
         ${btnOc}
@@ -135,17 +158,15 @@ async function carregarBalaustres() {
           : `<span style="font-size:10px;padding:2px 7px;border-radius:10px;background:rgba(41,128,185,.15);color:var(--info);border:.5px solid rgba(41,128,185,.3)">Final</span>`;
 
         const btnApagarVer = isAdm()
-          ? `<button class="btn-link" style="color:var(--danger)" onclick="apagarVersao('${ver.id}')">Apagar</button>`
+          ? `<button class="btn-link" style="color:var(--danger)" onclick="apagarVersao('${ver.id}')">Ocultar</button>`
           : '';
 
-        trVer.innerHTML = `<td style="padding-left:2rem;color:var(--mid)">↳</td>
-          <td>${verRascunho}</td>
-          <td style="font-size:12px">${verDtStr}</td>
+        trVer.innerHTML = `<td style="padding-left:1rem;color:var(--mid)">↳ ${verRascunho}</td>
+          <td style="font-size:12px">Salvo em ${verDtStr}</td>
           <td colspan="3" style="font-size:12px;color:var(--mid);font-style:italic">Versão anterior — ${ver.gerado_por||'—'}</td>
           <td>${ver.aprovado ? '<span class="status-ok-badge">✓ Aprovado</span>' : '<span class="status-pend-badge">Pendente</span>'}</td>
           <td><div class="tbl-actions">
             <button class="btn-link" onclick="previewBalaustre('${ver.id}')">Visualizar</button>
-            <button class="btn-link" onclick="verBalaustre('${ver.id}')">Ver</button>
             <button class="btn-link" onclick="carregarParaEdicao('${ver.id}')">Editar</button>
             ${btnApagarVer}
           </div></td>`;

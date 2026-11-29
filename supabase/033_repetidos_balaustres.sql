@@ -1,0 +1,4 @@
+-- Versão 033 — remove itens repetidos (efeito do erro de ids corrigido na 024).
+-- Originais guardados em privado.balaustres_backup. atualizado_em preservado.
+-- Afetados: Luz Suprema nº 235 (bolsa 4→2), nº 237 (ordem 4→3), nº 227 versão oculta ae7a40eb (bolsa 5→1).
+-- Regra: em bolsaItems/ordemItems/extrasItems/sul/nor/oriItems, mantém a 1ª ocorrência de cada item idêntico.

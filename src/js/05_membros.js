@@ -1,6 +1,19 @@
 // ════════════════════════════════════════════════════════════════
 // MEMBROS
 // ════════════════════════════════════════════════════════════════
+// v033: ver membros com vínculo desativado e reativar
+let mostrarDesativados = false;
+function toggleDesativados() {
+  mostrarDesativados = !mostrarDesativados;
+  document.getElementById('btn-desativados-label').textContent = mostrarDesativados ? 'Voltar aos ativos' : 'Mostrar desativados';
+  carregarMembros();
+}
+async function reativarMembro(id) {
+  if (!confirm('Reativar este membro nesta loja?')) return;
+  await db.from('usuario_lojas').update({ ativo: true }).eq('usuario_id', id).eq('loja_id', currentLoja.id);
+  carregarMembros();
+}
+
 async function carregarMembros() {
   if (!currentLoja) return;
   const tbody = document.getElementById('membros-tbody');
@@ -8,16 +21,17 @@ async function carregarMembros() {
   let membros = [];
   if (DB_CONFIGURED) {
     try {
-      const { data } = await db.from('usuario_lojas').select(`usuarios(${USUARIO_COLS}), lojas(nome)`).eq('loja_id', currentLoja.id).eq('ativo', true);
+      const { data } = await db.from('usuario_lojas').select(`usuarios(${USUARIO_COLS}), lojas(nome)`).eq('loja_id', currentLoja.id).eq('ativo', !mostrarDesativados);
       if (data) membros = data.filter(r => r.usuarios && !r.usuarios.oculto).map(r => ({...r.usuarios, lojasNomes: [currentLoja.nome]}));
     } catch(e) {}
   }
-  if (!membros.length) {
+  if (!membros.length && !mostrarDesativados) {
     membros = USUARIOS_FIXOS.filter(u => u.lojas?.includes(currentLoja.id)).map(u => ({
       ...u, lojasNomes: (u.lojas||[]).map(id => LOJAS_MAP[id]?.nome || id)
     }));
   }
   tbody.innerHTML = '';
+  if (!membros.length) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;font-style:italic;color:var(--mid)">${mostrarDesativados ? 'Nenhum membro desativado nesta loja.' : 'Nenhum membro.'}</td></tr>`;
   membros.forEach(m => {
     const perfil = m.perfil || (m.is_admin ? 'adm_loja' : 'comum');
     const grau = m.Grau_Membro || '—';
@@ -36,7 +50,9 @@ async function carregarMembros() {
       <td><span class="perfil-tag ${perfilBadgeClass(perfil)}">${perfilLabel(perfil)}</span></td>
       <td>${m.contato||'—'}</td>
       <td><div class="tbl-actions">
-        <button class="btn-link" onclick="editarMembro('${m.id}')">Editar</button>
+        ${mostrarDesativados
+          ? `<button class="btn-link" style="color:var(--success)" onclick="reativarMembro('${m.id}')">Reativar</button>`
+          : `<button class="btn-link" onclick="editarMembro('${m.id}')">Editar</button>`}
       </div></td>`;
     tbody.appendChild(tr);
   });

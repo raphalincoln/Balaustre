@@ -127,6 +127,7 @@ function cargosDaMesa() {
     ['Mestre Adjunto', 'madj'], ['1º Vigilante', 'vig1'], ['2º Vigilante', 'vig2'], ['Orador', 'orad'],
     ['Mestre de Cerimônias', 'mcer'], ['Secretário', 'sec'], ['Guarda do Templo Interno', 'gti'],
     ['1º Diácono', 'diac1'], ['2º Diácono', 'diac2'], ['Chanceler', 'chanc'],
+    ['1º Experto', 'exp1'], ['2º Experto', 'exp2'], ['3º Experto', 'exp3'],   // v033: todo cargo preenchido sai no documento
     ['Tesoureiro', 'tes'], ['Hospitaleiro', 'hosp'], ['Mestre de Harmonia', 'mharm'],
     // fora do padrão da Mesa (campos ocultos): só saem se um balaústre antigo tiver valor
     ['Guarda do Templo Externo', 'gte'], ['Porta-Bandeira', 'pbandeira'], ['Porta-Espada', 'pespada'],

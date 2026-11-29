@@ -26,10 +26,17 @@
           <button class="btn-secondary" onclick="toggleOcultos()"><span id="btn-ocultos-label">Mostrar Ocultos</span></button>
         </div>
       </div>
+      <div class="filtros">
+        <input type="search" id="bal-busca" placeholder="Buscar por nº, Irmão ou texto" oninput="filtrarBalaustres()" autocomplete="off">
+        <select id="bal-filtro" onchange="filtrarBalaustres()">
+          <option value="">Todos</option><option value="pendente">Pendentes</option>
+          <option value="aprovado">Aprovados</option><option value="rascunho">Rascunhos</option>
+        </select>
+      </div>
       <div id="bal-loading" style="text-align:center;font-style:italic;color:var(--mid);padding:2rem">Carregando...</div>
       <div id="bal-empty" style="display:none;text-align:center;font-style:italic;color:var(--mid);padding:2rem">Nenhum balaústre registrado ainda.</div>
       <table class="tbl" id="bal-table" style="display:none">
-        <thead><tr><th style="width:60px"></th><th>Nº</th><th>Data / Hora</th><th>Tipo</th><th>Grau</th><th>Lavrado por</th><th>Status</th><th>Ações</th></tr></thead>
+        <thead><tr><th>Nº</th><th>Data da sessão</th><th>Tipo</th><th>Grau</th><th>Lavrado por</th><th>Status</th><th>Ações</th></tr></thead>
         <tbody id="bal-tbody"></tbody>
       </table>
     </div>
@@ -204,7 +211,10 @@
     <div class="panel">
       <div class="panel-header">
         <div><div class="panel-title">Membros</div><div class="panel-sub" id="membros-sub"></div></div>
-        <button class="btn-primary" onclick="abrirModalMembro()">+ Novo Membro</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-secondary" onclick="toggleDesativados()"><span id="btn-desativados-label">Mostrar desativados</span></button>
+          <button class="btn-primary" onclick="abrirModalMembro()">+ Novo Membro</button>
+        </div>
       </div>
       <table class="tbl" id="membros-table">
         <thead><tr><th>Nome</th><th>Grau</th><th>Filosófico</th><th>Status</th><th>Lojas</th><th>Perfil</th><th>Contato</th><th>Ações</th></tr></thead>
@@ -218,7 +228,10 @@
     <div class="panel">
       <div class="panel-header">
         <div><div class="panel-title">Lojas</div><div class="panel-sub">Gestão de Lojas — Admin Geral</div></div>
-        <button class="btn-primary" onclick="abrirModalLoja()">+ Nova Loja</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-secondary" onclick="toggleLojasOcultas()"><span id="btn-lojas-ocultas-label">Mostrar ocultas</span></button>
+          <button class="btn-primary" onclick="abrirModalLoja()">+ Nova Loja</button>
+        </div>
       </div>
       <table class="tbl" id="lojas-table">
         <thead><tr><th>Logo</th><th>Nome</th><th>Rito</th><th>Oriente</th><th>Membros</th><th>Ações</th></tr></thead>

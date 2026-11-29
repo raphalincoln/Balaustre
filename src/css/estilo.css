@@ -175,3 +175,8 @@ body{background:var(--dark);color:var(--text);font-family:'Crimson Pro',Georgia,
   .tbl td[data-label="Ações"] .btn-link{font-size:14px;padding:4px 0}
   .tbl tr:hover td{background:var(--parch)}
 }
+
+/* v033: busca e filtro da lista */
+.filtros{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.filtros input{flex:1;min-width:200px}
+.filtros select{width:auto;min-width:140px}
