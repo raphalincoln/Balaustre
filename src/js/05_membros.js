@@ -1,6 +1,22 @@
 // ════════════════════════════════════════════════════════════════
 // MEMBROS
 // ════════════════════════════════════════════════════════════════
+// v034: ordenar membros (nome, grau, status, perfil); empate sempre por nome
+function ordenarMembros(lista, criterio) {
+  const porNome = (a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' });
+  const GRAU = { 'Mestre': 0, 'Companheiro': 1, 'Aprendiz': 2, 'Neófito': 3 };
+  const STATUS = { 'Ativo': 0, 'Adormecido': 1 };
+  const PERFIL = { adm_geral: 0, adm_loja: 1, comum: 2 };
+  const chave = {
+    grau: m => GRAU[m.Grau_Membro] ?? 9,
+    status: m => STATUS[m.Status_Membro || 'Ativo'] ?? 9,
+    perfil: m => PERFIL[m.perfil || 'comum'] ?? 9
+  }[criterio];
+  lista.sort((a, b) => criterio === 'nome_desc' ? porNome(b, a)
+    : chave ? (chave(a) - chave(b)) || porNome(a, b) : porNome(a, b));
+  return lista;
+}
+
 // v033: ver membros com vínculo desativado e reativar
 let mostrarDesativados = false;
 function toggleDesativados() {
@@ -30,6 +46,8 @@ async function carregarMembros() {
       ...u, lojasNomes: (u.lojas||[]).map(id => LOJAS_MAP[id]?.nome || id)
     }));
   }
+  // v034: ordenação escolhida no seletor "Ordenar"
+  ordenarMembros(membros, document.getElementById('membros-ordem')?.value || 'nome');
   tbody.innerHTML = '';
   if (!membros.length) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;font-style:italic;color:var(--mid)">${mostrarDesativados ? 'Nenhum membro desativado nesta loja.' : 'Nenhum membro.'}</td></tr>`;
   membros.forEach(m => {

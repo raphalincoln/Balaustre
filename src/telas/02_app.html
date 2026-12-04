@@ -212,6 +212,13 @@
       <div class="panel-header">
         <div><div class="panel-title">Membros</div><div class="panel-sub" id="membros-sub"></div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="membros-ordem" onchange="carregarMembros()" title="Ordenar membros" style="width:auto;min-width:170px">
+            <option value="nome">Ordenar: Nome (A–Z)</option>
+            <option value="nome_desc">Ordenar: Nome (Z–A)</option>
+            <option value="grau">Ordenar: Grau</option>
+            <option value="status">Ordenar: Status</option>
+            <option value="perfil">Ordenar: Perfil</option>
+          </select>
           <button class="btn-secondary" onclick="toggleDesativados()"><span id="btn-desativados-label">Mostrar desativados</span></button>
           <button class="btn-primary" onclick="abrirModalMembro()">+ Novo Membro</button>
         </div>
