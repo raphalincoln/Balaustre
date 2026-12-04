@@ -9,6 +9,7 @@
  *
  * Gera:
  *   index.html                                  -> o que vai para o Netlify
+ *   publicar/index.html                         -> o que vai para o Cloudflare Pages
  *   dist/Sistema_Balaustre_Versão_NNN.html      -> cópia para teste local
  * (NNN vem do arquivo VERSAO)
  */
@@ -35,6 +36,9 @@ const html = incluir('index.html').split('{{LOGO_GLMM}}').join(logo);
 
 const versao = fs.readFileSync(path.join(RAIZ, 'VERSAO'), 'utf8').trim().padStart(3, '0');
 fs.writeFileSync(path.join(RAIZ, 'index.html'), html);
+// Pasta de publicação (Cloudflare Pages): só o index.html, sem código-fonte nem arquivos do banco
+fs.mkdirSync(path.join(RAIZ, 'publicar'), { recursive: true });
+fs.writeFileSync(path.join(RAIZ, 'publicar', 'index.html'), html);
 fs.mkdirSync(path.join(RAIZ, 'dist'), { recursive: true });
 const copia = path.join(RAIZ, 'dist', `Sistema_Balaustre_Versão_${versao}.html`);
 fs.writeFileSync(copia, html);
