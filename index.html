@@ -190,6 +190,12 @@ body{background:var(--dark);color:var(--text);font-family:'Crimson Pro',Georgia,
 .filtros{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
 .filtros input{flex:1;min-width:200px}
 .filtros select{width:auto;min-width:140px}
+
+/* v035: aviso flutuante após salvar */
+.aviso-flutuante{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;z-index:10000;padding:12px 22px;border-radius:4px;font-family:'Crimson Pro',serif;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:opacity .25s,transform .25s;pointer-events:none;max-width:90vw;text-align:center}
+.aviso-on{opacity:1;transform:translate(-50%,0)}
+.aviso-ok{background:#1f6b3f;color:#fff}
+.aviso-err{background:#a3271d;color:#fff}
 </style>
 </head>
 <body>
@@ -1028,6 +1034,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tb) new MutationObserver(() => rotularTabela(tbl)).observe(tb, { childList: true, subtree: true });
   });
 });
+
+// v035: aviso flutuante após salvar (ok = verde, err = vermelho)
+function aviso(msg, tipo) {
+  let el = document.getElementById('aviso-flutuante');
+  if (!el) { el = document.createElement('div'); el.id = 'aviso-flutuante'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.className = 'aviso-flutuante ' + (tipo === 'err' ? 'aviso-err' : 'aviso-ok') + ' aviso-on';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('aviso-on'), tipo === 'err' ? 6000 : 3000);
+}
 // ════════════════════════════════════════════════════════════════
 // BALAÚSTRES
 // ════════════════════════════════════════════════════════════════
@@ -1050,8 +1066,10 @@ async function ocultarBalaustre(id, ocultar) {
   if (!confirm(ocultar ? 'Ocultar este balaústre?' : 'Restaurar este balaústre?')) return;
   lsOcultar(currentLoja.id, id, ocultar);
   if (DB_CONFIGURED && !id.startsWith('local_')) {
-    try { await db.from('balaustres').update({oculto: ocultar}).eq('id', id); } catch(e) {}
+    const { error } = await db.from('balaustres').update({oculto: ocultar}).eq('id', id);
+    if (error) { aviso('Não foi possível alterar: ' + error.message, 'err'); return; }
   }
+  aviso(ocultar ? '✓ Balaústre ocultado.' : '✓ Balaústre restaurado.');
   carregarBalaustres();
 }
 
@@ -1060,8 +1078,10 @@ async function aprovarBalaustre(id, aprovado) {
   if (!confirm(msg)) return;
   lsAprovar(currentLoja.id, id, aprovado);
   if (DB_CONFIGURED && !id.startsWith('local_')) {
-    try { await db.from('balaustres').update({aprovado}).eq('id', id); } catch(e) {}
+    const { error } = await db.from('balaustres').update({aprovado}).eq('id', id);
+    if (error) { aviso('Não foi possível alterar: ' + error.message, 'err'); return; }
   }
+  aviso(aprovado ? '✓ Balaústre aprovado.' : '✓ Aprovação removida.');
   carregarBalaustres();
 }
 
@@ -1220,8 +1240,10 @@ async function apagarVersao(id) {
   // v030: nada é apagado; a versão fica oculta (ver em "Mostrar Ocultos")
   if (!confirm('Ocultar esta versão? Ela continua salva e aparece em "Mostrar Ocultos".')) return;
   if (DB_CONFIGURED && !id.startsWith('local_')) {
-    try { await db.from('balaustres').update({ oculto: true }).eq('id', id); } catch(e) {}
+    const { error } = await db.from('balaustres').update({ oculto: true }).eq('id', id);
+    if (error) { aviso('Não foi possível ocultar: ' + error.message, 'err'); return; }
   }
+  aviso('✓ Versão ocultada.');
   const lista = lsGetAll(currentLoja.id).map(b => b.id === id ? { ...b, oculto: true } : b);
   lsSave(currentLoja.id, lista);
   carregarBalaustres();
@@ -1316,11 +1338,13 @@ async function salvarRascunho() {
   };
 
   // Substituir rascunho existente do mesmo número/loja
-  await upsertVersao(payload, 'rascunho');
+  const res = await upsertVersao(payload, 'rascunho');
 
   document.getElementById('btn-salvar').disabled = false;
   editingBalaustreId = null;
+  if (!res.ok) { setFormStatus('Erro ao salvar: ' + res.erro, 'err'); aviso('Não foi possível salvar o rascunho: ' + res.erro, 'err'); return; }
   setFormStatus('✦ Rascunho salvo: ' + nomeArq, 'ok');
+  aviso('✓ Rascunho salvo com sucesso.');
 }
 
 async function salvarBalaustre(gerarFlag, formato) {
@@ -1339,10 +1363,12 @@ async function salvarBalaustre(gerarFlag, formato) {
   };
 
   // Substituir versão final existente do mesmo número/loja
-  await upsertVersao(payload, 'final');
+  const res = await upsertVersao(payload, 'final');
 
   ['btn-salvar','btn-salvar-sem','btn-gerar-docx','btn-gerar-pdf'].forEach(id => { const el=document.getElementById(id); if(el) el.disabled=false; });
+  if (!res.ok) { setFormStatus('Erro ao salvar: ' + res.erro, 'err'); aviso('Não foi possível salvar o balaústre: ' + res.erro, 'err'); return; }
   setFormStatus('✦ Balaústre salvo!','ok');
+  aviso('✓ Balaústre salvo com sucesso.');
   editingBalaustreId = null;
   if (gerarFlag) formato === 'pdf' ? gerarPDF() : baixarDocx();
 }
@@ -1350,6 +1376,7 @@ async function salvarBalaustre(gerarFlag, formato) {
 // Insere ou substitui a versão (rascunho ou final) do mesmo balaústre
 async function upsertVersao(payload, tipo) {
   const isRascunho = tipo === 'rascunho';
+  let gravouNoBanco = !DB_CONFIGURED, erroBanco = null;
 
   if (DB_CONFIGURED) {
     try {
@@ -1360,14 +1387,17 @@ async function upsertVersao(payload, tipo) {
         .eq('num_balaustre', payload.num_balaustre)
         .eq('rascunho', isRascunho);
 
+      let r;
       if (existentes && existentes.length > 0) {
         // Atualiza a existente
-        await db.from('balaustres').update(payload).eq('id', existentes[0].id);
+        r = await db.from('balaustres').update(payload).eq('id', existentes[0].id);
       } else {
         // Insere nova
-        await db.from('balaustres').insert([payload]);
+        r = await db.from('balaustres').insert([payload]);
       }
-    } catch(e) { console.error('upsertVersao:', e); }
+      if (r?.error) throw r.error;
+      gravouNoBanco = true;
+    } catch(e) { console.error('upsertVersao:', e); erroBanco = e.message || String(e); }
   }
 
   // Fallback local
@@ -1382,6 +1412,7 @@ async function upsertVersao(payload, tipo) {
   }
   lista.sort((a,b) => new Date(b.atualizado_em||b.criado_em||0) - new Date(a.atualizado_em||a.criado_em||0));
   lsSave(currentLoja.id, lista);
+  return { ok: gravouNoBanco, erro: erroBanco };
 }
 
 function coletarDados() {
@@ -1422,7 +1453,8 @@ function toggleDesativados() {
 }
 async function reativarMembro(id) {
   if (!confirm('Reativar este membro nesta loja?')) return;
-  await db.from('usuario_lojas').update({ ativo: true }).eq('usuario_id', id).eq('loja_id', currentLoja.id);
+  const { error } = await db.from('usuario_lojas').update({ ativo: true }).eq('usuario_id', id).eq('loja_id', currentLoja.id);
+  aviso(error ? 'Não foi possível reativar: ' + error.message : '✓ Membro reativado.', error ? 'err' : 'ok');
   carregarMembros();
 }
 
@@ -1604,11 +1636,12 @@ async function salvarMembro() {
         await db.from('usuario_lojas').upsert({ usuario_id: userId, loja_id: lojaId, ativo: true }, { onConflict: 'usuario_id,loja_id' });
       }
       ok = true;
-    } catch(e) { st.textContent = 'Erro: ' + e.message; st.className='status-bar err'; }
+    } catch(e) { st.textContent = 'Erro: ' + e.message; st.className='status-bar err'; aviso('Não foi possível salvar o membro: ' + e.message, 'err'); }
   } else { ok = true; }
 
   if (ok) {
     st.textContent = '✦ Membro salvo!'; st.className='status-bar ok';
+    aviso('✓ Membro salvo com sucesso.');
     setTimeout(() => { closeModal('modal-membro'); carregarMembros(); popularDatalistObreiros(); }, 800);
   }
 }
@@ -1629,7 +1662,8 @@ async function removerMembro(id, confirmado) {
   if (!confirmado) return;
   if (DB_CONFIGURED) {
     try {
-      await db.from('usuario_lojas').update({ ativo: false }).eq('usuario_id', id).eq('loja_id', currentLoja.id);   // v030: desativa, não apaga
+      const { error } = await db.from('usuario_lojas').update({ ativo: false }).eq('usuario_id', id).eq('loja_id', currentLoja.id);   // v030: desativa, não apaga
+      aviso(error ? 'Não foi possível remover: ' + error.message : '✓ Membro removido da loja.', error ? 'err' : 'ok');
     } catch(e) {}
   }
   carregarMembros();
@@ -1647,7 +1681,8 @@ function toggleLojasOcultas() {
 }
 async function reexibirLoja(id) {
   if (!confirm('Reexibir esta loja no sistema?')) return;
-  await db.from('lojas').update({ oculta: false }).eq('id', id);
+  const { error } = await db.from('lojas').update({ oculta: false }).eq('id', id);
+  aviso(error ? 'Não foi possível reexibir: ' + error.message : '✓ Loja reexibida.', error ? 'err' : 'ok');
   carregarLojas(); atualizarSeletorLojas();
 }
 
@@ -1852,10 +1887,17 @@ async function carregarMembrosDaLoja(lojaId) {
         <span class="perfil-tag ${perfilBadgeClass(m.perfil || 'comum')}" style="font-size:9px">${perfilLabel(m.perfil || 'comum')}</span>
       </label>
       <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:var(--mid)" title="Definir esta loja como principal deste membro">
-        <input type="checkbox" class="lj-membro-principal" data-user-id="${m.id}" ${isPrincipalAqui?'checked':''} style="cursor:pointer">
+        <input type="checkbox" class="lj-membro-principal" data-user-id="${m.id}" ${isPrincipalAqui && isVinculado?'checked':''} ${isVinculado?'':'disabled'} style="cursor:pointer">
         Principal
       </label>
     `;
+    // v035: desmarcar o membro tira o "Principal" (e só membro marcado pode ser principal)
+    const chk = row.querySelector('.lj-membro-check'), pri = row.querySelector('.lj-membro-principal');
+    chk.addEventListener('change', () => {
+      pri.disabled = !chk.checked;
+      if (!chk.checked) pri.checked = false;
+      row.style.background = chk.checked ? 'rgba(184,151,42,.08)' : 'transparent';
+    });
     cont.appendChild(row);
   });
 }
@@ -1935,8 +1977,9 @@ async function salvarLoja() {
       }
 
       st.textContent = '✦ Loja salva!'; st.className='status-bar ok';
+      aviso('✓ Loja salva com sucesso.');
       setTimeout(() => { closeModal('modal-loja'); carregarLojas(); carregarLojasLogin(); atualizarSeletorLojas(); }, 800);
-    } catch(e) { st.textContent = 'Erro: ' + e.message; st.className='status-bar err'; }
+    } catch(e) { st.textContent = 'Erro: ' + e.message; st.className='status-bar err'; aviso('Não foi possível salvar a loja: ' + e.message, 'err'); }
   } else {
     st.textContent = '✦ Salvo localmente!'; st.className='status-bar ok';
     setTimeout(() => { closeModal('modal-loja'); }, 800);
@@ -1974,7 +2017,10 @@ async function atualizarSeletorLojas() {
 async function deletarLoja(id) {
   // v030: nada é apagado; a loja fica oculta e tudo continua salvo
   if (!confirm('Ocultar esta loja? Ela deixa de aparecer no sistema, mas os balaústres e membros continuam salvos.')) return;
-  if (DB_CONFIGURED) { try { await db.from('lojas').update({ oculta: true }).eq('id', id); } catch(e) {} }
+  if (DB_CONFIGURED) {
+    const { error } = await db.from('lojas').update({ oculta: true }).eq('id', id);
+    aviso(error ? 'Não foi possível ocultar: ' + error.message : '✓ Loja ocultada.', error ? 'err' : 'ok');
+  }
   carregarLojas();
   atualizarSeletorLojas();
 }

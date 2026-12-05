@@ -97,3 +97,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tb) new MutationObserver(() => rotularTabela(tbl)).observe(tb, { childList: true, subtree: true });
   });
 });
+
+// v035: aviso flutuante após salvar (ok = verde, err = vermelho)
+function aviso(msg, tipo) {
+  let el = document.getElementById('aviso-flutuante');
+  if (!el) { el = document.createElement('div'); el.id = 'aviso-flutuante'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.className = 'aviso-flutuante ' + (tipo === 'err' ? 'aviso-err' : 'aviso-ok') + ' aviso-on';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('aviso-on'), tipo === 'err' ? 6000 : 3000);
+}

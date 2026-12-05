@@ -10,7 +10,8 @@ function toggleLojasOcultas() {
 }
 async function reexibirLoja(id) {
   if (!confirm('Reexibir esta loja no sistema?')) return;
-  await db.from('lojas').update({ oculta: false }).eq('id', id);
+  const { error } = await db.from('lojas').update({ oculta: false }).eq('id', id);
+  aviso(error ? 'Não foi possível reexibir: ' + error.message : '✓ Loja reexibida.', error ? 'err' : 'ok');
   carregarLojas(); atualizarSeletorLojas();
 }
 
@@ -215,10 +216,17 @@ async function carregarMembrosDaLoja(lojaId) {
         <span class="perfil-tag ${perfilBadgeClass(m.perfil || 'comum')}" style="font-size:9px">${perfilLabel(m.perfil || 'comum')}</span>
       </label>
       <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:var(--mid)" title="Definir esta loja como principal deste membro">
-        <input type="checkbox" class="lj-membro-principal" data-user-id="${m.id}" ${isPrincipalAqui?'checked':''} style="cursor:pointer">
+        <input type="checkbox" class="lj-membro-principal" data-user-id="${m.id}" ${isPrincipalAqui && isVinculado?'checked':''} ${isVinculado?'':'disabled'} style="cursor:pointer">
         Principal
       </label>
     `;
+    // v035: desmarcar o membro tira o "Principal" (e só membro marcado pode ser principal)
+    const chk = row.querySelector('.lj-membro-check'), pri = row.querySelector('.lj-membro-principal');
+    chk.addEventListener('change', () => {
+      pri.disabled = !chk.checked;
+      if (!chk.checked) pri.checked = false;
+      row.style.background = chk.checked ? 'rgba(184,151,42,.08)' : 'transparent';
+    });
     cont.appendChild(row);
   });
 }
@@ -298,8 +306,9 @@ async function salvarLoja() {
       }
 
       st.textContent = '✦ Loja salva!'; st.className='status-bar ok';
+      aviso('✓ Loja salva com sucesso.');
       setTimeout(() => { closeModal('modal-loja'); carregarLojas(); carregarLojasLogin(); atualizarSeletorLojas(); }, 800);
-    } catch(e) { st.textContent = 'Erro: ' + e.message; st.className='status-bar err'; }
+    } catch(e) { st.textContent = 'Erro: ' + e.message; st.className='status-bar err'; aviso('Não foi possível salvar a loja: ' + e.message, 'err'); }
   } else {
     st.textContent = '✦ Salvo localmente!'; st.className='status-bar ok';
     setTimeout(() => { closeModal('modal-loja'); }, 800);
@@ -337,7 +346,10 @@ async function atualizarSeletorLojas() {
 async function deletarLoja(id) {
   // v030: nada é apagado; a loja fica oculta e tudo continua salvo
   if (!confirm('Ocultar esta loja? Ela deixa de aparecer no sistema, mas os balaústres e membros continuam salvos.')) return;
-  if (DB_CONFIGURED) { try { await db.from('lojas').update({ oculta: true }).eq('id', id); } catch(e) {} }
+  if (DB_CONFIGURED) {
+    const { error } = await db.from('lojas').update({ oculta: true }).eq('id', id);
+    aviso(error ? 'Não foi possível ocultar: ' + error.message : '✓ Loja ocultada.', error ? 'err' : 'ok');
+  }
   carregarLojas();
   atualizarSeletorLojas();
 }

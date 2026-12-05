@@ -180,3 +180,9 @@ body{background:var(--dark);color:var(--text);font-family:'Crimson Pro',Georgia,
 .filtros{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
 .filtros input{flex:1;min-width:200px}
 .filtros select{width:auto;min-width:140px}
+
+/* v035: aviso flutuante após salvar */
+.aviso-flutuante{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;z-index:10000;padding:12px 22px;border-radius:4px;font-family:'Crimson Pro',serif;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:opacity .25s,transform .25s;pointer-events:none;max-width:90vw;text-align:center}
+.aviso-on{opacity:1;transform:translate(-50%,0)}
+.aviso-ok{background:#1f6b3f;color:#fff}
+.aviso-err{background:#a3271d;color:#fff}

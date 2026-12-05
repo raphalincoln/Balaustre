@@ -20,8 +20,10 @@ async function ocultarBalaustre(id, ocultar) {
   if (!confirm(ocultar ? 'Ocultar este balaústre?' : 'Restaurar este balaústre?')) return;
   lsOcultar(currentLoja.id, id, ocultar);
   if (DB_CONFIGURED && !id.startsWith('local_')) {
-    try { await db.from('balaustres').update({oculto: ocultar}).eq('id', id); } catch(e) {}
+    const { error } = await db.from('balaustres').update({oculto: ocultar}).eq('id', id);
+    if (error) { aviso('Não foi possível alterar: ' + error.message, 'err'); return; }
   }
+  aviso(ocultar ? '✓ Balaústre ocultado.' : '✓ Balaústre restaurado.');
   carregarBalaustres();
 }
 
@@ -30,8 +32,10 @@ async function aprovarBalaustre(id, aprovado) {
   if (!confirm(msg)) return;
   lsAprovar(currentLoja.id, id, aprovado);
   if (DB_CONFIGURED && !id.startsWith('local_')) {
-    try { await db.from('balaustres').update({aprovado}).eq('id', id); } catch(e) {}
+    const { error } = await db.from('balaustres').update({aprovado}).eq('id', id);
+    if (error) { aviso('Não foi possível alterar: ' + error.message, 'err'); return; }
   }
+  aviso(aprovado ? '✓ Balaústre aprovado.' : '✓ Aprovação removida.');
   carregarBalaustres();
 }
 
@@ -190,8 +194,10 @@ async function apagarVersao(id) {
   // v030: nada é apagado; a versão fica oculta (ver em "Mostrar Ocultos")
   if (!confirm('Ocultar esta versão? Ela continua salva e aparece em "Mostrar Ocultos".')) return;
   if (DB_CONFIGURED && !id.startsWith('local_')) {
-    try { await db.from('balaustres').update({ oculto: true }).eq('id', id); } catch(e) {}
+    const { error } = await db.from('balaustres').update({ oculto: true }).eq('id', id);
+    if (error) { aviso('Não foi possível ocultar: ' + error.message, 'err'); return; }
   }
+  aviso('✓ Versão ocultada.');
   const lista = lsGetAll(currentLoja.id).map(b => b.id === id ? { ...b, oculto: true } : b);
   lsSave(currentLoja.id, lista);
   carregarBalaustres();
@@ -286,11 +292,13 @@ async function salvarRascunho() {
   };
 
   // Substituir rascunho existente do mesmo número/loja
-  await upsertVersao(payload, 'rascunho');
+  const res = await upsertVersao(payload, 'rascunho');
 
   document.getElementById('btn-salvar').disabled = false;
   editingBalaustreId = null;
+  if (!res.ok) { setFormStatus('Erro ao salvar: ' + res.erro, 'err'); aviso('Não foi possível salvar o rascunho: ' + res.erro, 'err'); return; }
   setFormStatus('✦ Rascunho salvo: ' + nomeArq, 'ok');
+  aviso('✓ Rascunho salvo com sucesso.');
 }
 
 async function salvarBalaustre(gerarFlag, formato) {
@@ -309,10 +317,12 @@ async function salvarBalaustre(gerarFlag, formato) {
   };
 
   // Substituir versão final existente do mesmo número/loja
-  await upsertVersao(payload, 'final');
+  const res = await upsertVersao(payload, 'final');
 
   ['btn-salvar','btn-salvar-sem','btn-gerar-docx','btn-gerar-pdf'].forEach(id => { const el=document.getElementById(id); if(el) el.disabled=false; });
+  if (!res.ok) { setFormStatus('Erro ao salvar: ' + res.erro, 'err'); aviso('Não foi possível salvar o balaústre: ' + res.erro, 'err'); return; }
   setFormStatus('✦ Balaústre salvo!','ok');
+  aviso('✓ Balaústre salvo com sucesso.');
   editingBalaustreId = null;
   if (gerarFlag) formato === 'pdf' ? gerarPDF() : baixarDocx();
 }
@@ -320,6 +330,7 @@ async function salvarBalaustre(gerarFlag, formato) {
 // Insere ou substitui a versão (rascunho ou final) do mesmo balaústre
 async function upsertVersao(payload, tipo) {
   const isRascunho = tipo === 'rascunho';
+  let gravouNoBanco = !DB_CONFIGURED, erroBanco = null;
 
   if (DB_CONFIGURED) {
     try {
@@ -330,14 +341,17 @@ async function upsertVersao(payload, tipo) {
         .eq('num_balaustre', payload.num_balaustre)
         .eq('rascunho', isRascunho);
 
+      let r;
       if (existentes && existentes.length > 0) {
         // Atualiza a existente
-        await db.from('balaustres').update(payload).eq('id', existentes[0].id);
+        r = await db.from('balaustres').update(payload).eq('id', existentes[0].id);
       } else {
         // Insere nova
-        await db.from('balaustres').insert([payload]);
+        r = await db.from('balaustres').insert([payload]);
       }
-    } catch(e) { console.error('upsertVersao:', e); }
+      if (r?.error) throw r.error;
+      gravouNoBanco = true;
+    } catch(e) { console.error('upsertVersao:', e); erroBanco = e.message || String(e); }
   }
 
   // Fallback local
@@ -352,6 +366,7 @@ async function upsertVersao(payload, tipo) {
   }
   lista.sort((a,b) => new Date(b.atualizado_em||b.criado_em||0) - new Date(a.atualizado_em||a.criado_em||0));
   lsSave(currentLoja.id, lista);
+  return { ok: gravouNoBanco, erro: erroBanco };
 }
 
 function coletarDados() {

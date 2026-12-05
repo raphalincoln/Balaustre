@@ -26,7 +26,8 @@ function toggleDesativados() {
 }
 async function reativarMembro(id) {
   if (!confirm('Reativar este membro nesta loja?')) return;
-  await db.from('usuario_lojas').update({ ativo: true }).eq('usuario_id', id).eq('loja_id', currentLoja.id);
+  const { error } = await db.from('usuario_lojas').update({ ativo: true }).eq('usuario_id', id).eq('loja_id', currentLoja.id);
+  aviso(error ? 'Não foi possível reativar: ' + error.message : '✓ Membro reativado.', error ? 'err' : 'ok');
   carregarMembros();
 }
 
@@ -208,11 +209,12 @@ async function salvarMembro() {
         await db.from('usuario_lojas').upsert({ usuario_id: userId, loja_id: lojaId, ativo: true }, { onConflict: 'usuario_id,loja_id' });
       }
       ok = true;
-    } catch(e) { st.textContent = 'Erro: ' + e.message; st.className='status-bar err'; }
+    } catch(e) { st.textContent = 'Erro: ' + e.message; st.className='status-bar err'; aviso('Não foi possível salvar o membro: ' + e.message, 'err'); }
   } else { ok = true; }
 
   if (ok) {
     st.textContent = '✦ Membro salvo!'; st.className='status-bar ok';
+    aviso('✓ Membro salvo com sucesso.');
     setTimeout(() => { closeModal('modal-membro'); carregarMembros(); popularDatalistObreiros(); }, 800);
   }
 }
@@ -233,7 +235,8 @@ async function removerMembro(id, confirmado) {
   if (!confirmado) return;
   if (DB_CONFIGURED) {
     try {
-      await db.from('usuario_lojas').update({ ativo: false }).eq('usuario_id', id).eq('loja_id', currentLoja.id);   // v030: desativa, não apaga
+      const { error } = await db.from('usuario_lojas').update({ ativo: false }).eq('usuario_id', id).eq('loja_id', currentLoja.id);   // v030: desativa, não apaga
+      aviso(error ? 'Não foi possível remover: ' + error.message : '✓ Membro removido da loja.', error ? 'err' : 'ok');
     } catch(e) {}
   }
   carregarMembros();
